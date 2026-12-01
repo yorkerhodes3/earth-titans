@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="description" content="An eight-seat classroom strategy game about contested resources, bargaining power and a planet with limits.">
+  <title>Earth Titans · The Meridian Assembly</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script><script defer src="engine.js"></script>
+  <script defer src="board.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#board">Skip to board</a>
+<header class="mast"><div class="wrap mast-in">
+  <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
+  <nav aria-label="Assembly"><a href="#board">Atlas</a><a href="#council">Council</a><a href="#guide">Field guide</a></nav>
+  <span class="edition">Teaching edition <b>01</b></span>
+</div></header>
+<main class="wrap" id="top">
+  <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Global affairs lab &nbsp;/&nbsp; Simulation 001</div>
+    <h1>The Meridian Assembly<span>.</span></h1>
+    <p>Eight seats. Four supply lines. One planet that no one owns.</p></div>
+    <div class="stamp"><strong>120</strong><span>MINUTE<br>FIELD SESSION</span></div>
+  </div>
+  <noscript>This interactive atlas needs JavaScript. The repository's field manual contains the rules for paper play.</noscript>
+  <p class="notice" id="storage-note" role="alert" hidden></p>
+  <section id="board" aria-labelledby="board-title">
+    <div class="section-head"><div class="kicker">01 &nbsp;/&nbsp; Systems atlas</div><label class="inline-label">Inspect round <select id="history"></select></label></div>
+    <div class="atlas-grid">
+      <article class="instrument">
+        <div class="instrument-head"><div><span class="technical" id="plate-id"></span><h2 id="board-title">Supply atlas</h2></div>
+          <div class="switch" aria-label="Board scale"><button id="earth-view" aria-pressed="true">Earth</button><button id="district-view" aria-pressed="false">District</button></div>
+        </div>
+        <div id="map"></div>
+        <div id="lanes" class="lane-strip" aria-label="Inspect cargo"></div>
+        <div class="board-foot"><b id="route-name"></b><span id="route-read"></span></div>
+        <p id="route-detail"></p>
+      </article>
+      <aside class="brief"><div class="brief-top"><span class="kicker">Situation dispatch</span><strong id="case-number"></strong></div>
+        <span class="case-tag" id="case-tag"></span><h2 id="case-title"></h2><p id="case-lead"></p>
+        <div class="voice"><span class="kicker">District witness · fictional</span><p id="witness"></p></div>
+        <a class="jump" href="#council">Convene the council <span aria-hidden="true">↓</span></a>
+      </aside>
+    </div>
+    <div class="integrity"><div><span class="kicker">Planetary integrity</span><strong id="integrity-value"></strong></div><div class="earth-track" aria-hidden="true"><i id="earth-fill"></i><b></b></div><span>Shared loss at <b>≤ 6</b></span></div>
+    <div class="lens-head"><div><span class="kicker">Reading room</span><h2>One ledger, six lenses.</h2></div><label>Read through <select id="lens"></select></label></div>
+    <div class="lens-card" id="lens-note" aria-live="polite"></div>
+    <div class="scroll"><table><caption class="sr">Cargo capacity and public deliveries for the inspected round</caption><thead><tr><th>Receiving bay</th><th>Available slots</th><th>Public target</th><th>Landed</th><th>New reserves</th><th>Unmet</th></tr></thead><tbody id="manifest"></tbody></table></div>
+  </section>
+  <section id="council" aria-labelledby="council-title">
+    <div class="section-head"><span class="kicker">02 &nbsp;/&nbsp; Council table</span><span class="chip" id="sheet-state"></span></div>
+    <div class="heading-row"><div><h2 id="council-title">Orders &amp; compacts.</h2><p class="intro">Bargain on paper. Reveal together. The clerk enters one order per seat.</p></div><a href="#guide">Read seat briefs ↓</a></div>
+    <div id="editing"><div class="toolbar"><label>Allocation rule <select id="rule"><option value="open">Open floor · dispatch first</option><option value="executive">Executive queue · reserves first</option></select></label>
+      <button id="sample" class="secondary">Load example sheet</button></div>
+      <div id="orders" class="order-grid"></div>
+      <details class="fold"><summary>Register a two-seat compact <span id="pact-count"></span></summary>
+        <p>Both seats must agree aloud to Dispatch one lot of the same cargo each, due this round. No priority in the queue. One compact per seat.</p>
+        <div class="toolbar"><label>First seat <select id="sign-a"></select></label><label>Second seat <select id="sign-b"></select></label><label>Cargo <select id="sign-lane"></select></label><button id="sign" class="secondary">Record both signatures</button></div>
+        <ul id="pacts"></ul>
+      </details>
+      <div class="settle"><div><b id="ready"></b><small>Irreversible for this session. Unfiled orders must be marked Pass.</small></div><button id="resolve" class="primary">Settle round →</button></div>
+    </div>
+    <div id="settled" hidden><div id="verdict" class="result" aria-live="polite" tabindex="-1"></div>
+      <div class="scroll"><table><caption>Settlement receipts · influence is provisional until the planet survives</caption><thead><tr><th>Seat</th><th>Filed order</th><th>Result</th><th>Mandate</th><th>Round / total pts</th></tr></thead><tbody id="receipts"></tbody></table></div>
+      <p id="contracts-read"></p><div class="toolbar"><button id="advance" class="primary">Open next briefing →</button><button id="compare" class="secondary" aria-pressed="false">Compare other queue</button></div><p id="comparison" class="idea" hidden></p>
+    </div>
+    <p class="notice" id="action-note" role="status" hidden></p>
+    <details class="fold advisor"><summary>Negotiator's notebook <span>Offline prompts / optional AI</span></summary>
+      <p>Draw a bargaining prompt, change the offer in your own words, and let the other seat decline. Nothing here files an order.</p>
+      <div class="toolbar"><label>Advising <select id="advisor-seat"></select></label><button class="secondary" id="shuffle">Mix an offline suggestion</button></div>
+      <p class="idea" id="suggestion" aria-live="polite"></p>
+      <details class="fold"><summary>Ask an instructor-operated AI proxy</summary>
+        <p>Optional and off by default. Clicking Ask sends only a public seat title, public case title and a fixed coaching question to the origin you enter. No private briefs, drafts or student text. Your operator may log requests; do not enter a key. AI text is unverified advice, never a ruling.</p>
+        <div class="toolbar"><label>Trusted proxy origin <input type="url" id="proxy" placeholder="https://your-class-proxy.example" autocomplete="off"></label><button class="secondary" id="ask">Ask proxy once</button></div><p id="ai-answer" class="idea" aria-live="polite"></p>
+      </details>
+    </details>
+  </section>
+  <section id="guide" aria-labelledby="guide-title"><div class="section-head"><span class="kicker">03 &nbsp;/&nbsp; Instructor's field guide</span><button class="secondary" id="print">Print briefs</button></div>
+    <h2 id="guide-title">Before the first bell.</h2>
+    <p class="intro">All names on the board are fictional offices. Biographical anchors are public; offers, pressures and scoring conditions are invented.</p>
+    <details class="fold"><summary>Run the 120-minute session &amp; score it</summary><div id="rulebook"></div></details>
+    <details class="fold" id="dossier-fold"><summary>Seat dossiers <span>8 printable briefs · keep off the projector</span></summary><div id="dossiers"></div></details>
+    <details class="fold" id="case-fold"><summary>Instructor's case envelopes <span>Contains future shocks</span></summary><div id="envelopes"></div></details>
+    <div class="closing"><p><a href="https://github.com/yorkerhodes3/earth-titans/blob/main/FIELD-MANUAL.md">Research &amp; field manual ↗</a> · <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/CONCEPT-IDEA.md">Concept &amp; review gate ↗</a></p><button id="reset" class="secondary">New assembly</button></div>
+  </section>
+</main>
+<footer><div class="wrap"><b>EARTH TITANS</b><span>Fictional quantities · no accounts · local-first</span></div></footer>
+<dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="toolbar"><button value="cancel" class="secondary" autofocus>Cancel</button><button value="yes" class="primary" id="confirm-yes">Confirm</button></div></form></dialog>
+</body>
+</html>

@@ -1,0 +1,30 @@
+# Earth Titans
+
+**[Play the Meridian Assembly](https://yorkerhodes3.github.io/earth-titans/)** · [Concept for review](CONCEPT-IDEA.md) · [Instructor's field manual & research](FIELD-MANUAL.md)
+
+An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatch, reserve, restore or overdraw four resources; negotiate public compacts and try to meet an institutional mandate. A shared ecological redline overrides every individual score. The four-round class plan, including debrief, is 120 minutes. This is a **concept prototype**, not a forecast or a representation of any real leader's private beliefs.
+
+### Play without installing anything
+
+1. Use the Pages link, or download the repository, extract it, and double-click [docs/index.html](docs/index.html). Keep the adjacent files together. No server, npm, fonts, map tiles, API keys or accounts are required.
+2. In **Field guide**, print the eight dossiers before projecting the board. Assign one seat per person. Use **Run the session** for the schedule and scoring.
+3. For a three-minute tour, **Load example sheet → Confirm → Settle round**. At the Council, compare the other queue: the same orders change who gets grain. Inspect **Earth / District** and **Economic / Human rights** without changing the ledger. Open the next briefing to continue, or **New assembly** to start a class.
+4. For class play, agree on the queue, record consenting compacts, reveal paper orders together and enter all eight. Earlier settlements remain available in **Inspect round**. A tab normally survives a refresh using `sessionStorage`; do not rely on file-origin storage or keep private notes on a projected computer. Closing the tab can discard the game. No cross-device synchronization.
+
+### Hosting and optional AI
+
+GitHub Pages source: **Settings → Pages → Deploy from a branch → `main` → `/docs`**. There is no build step. Asset paths are relative, so a repository subpath or a downloaded folder both work. Only the static site belongs in the publish directory.
+
+Offline prompt cards always work. For a live suggestion, the **instructor**, not each student, may operate the [CoLab Ethical AI Proxy](https://github.com/Ethical-Tech-CoLab/ethical-ai-proxy). Configure the upstream provider key **on that server**, allow the exact teaching origin (for this site `https://yorkerhodes3.github.io`), enforce your institution's authentication, rate and budget limits, and serve it over HTTPS. Origin filtering is not user authentication. Do not allow arbitrary origins or the `null` file origin to accommodate the offline copy. On Pages enter the trusted proxy **origin** under **Negotiator's notebook** and click **Ask proxy once**. For development HTTP is allowed only on loopback.
+
+The client uses `POST /api/claude` with `messages` and `max_tokens`; expects a `content` array with a text block. It never requests or stores a provider key. Only the case title, seat title and fixed public prompt leave the page when explicitly requested. Failures are visible; advice never files orders. No live proxy is supplied. Optional enrolled DTSF multiplayer is a concept-stage extension, **not implemented**.
+
+### Rehearsal and checks
+
+With Node.js 20+ (maintainers only), from the repository root:
+
+```
+node --test
+```
+
+In the browser also check: both map scales and all lenses for the same settlement; refresh restores the draft; the print preview separates the eight briefs; four overdraws in the first round end the game at exactly 6 with **no** winner. Sources and the difference between public facts, modeled constraints and fictional incentives are in the [field manual](FIELD-MANUAL.md).
