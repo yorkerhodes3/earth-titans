@@ -143,6 +143,9 @@ const MeridianArt = (() => {
       const t=i*TAU/42,r=111+(i*19%26);
       m.ring(Math.cos(t)*r,-2,Math.sin(t)*r,16+i%13,6+i*7%14,1+i%3,"#94af9d",7,1.4);
     }
+    m.environmentEnd=m.v.length;
+    m.box(0,-4.2,1,85,2.35,81,"#437b80");
+    m.tableEnd=m.v.length;
     // Leave an actual cut through the east quay to the sea, not a blue strip on top of paving.
     m.box(-2.4,-1.7,-1,74.2,1.65,58,"#d3bd96");
     m.box(0,-1.7,-32.05,79,1.65,4.1,"#d3bd96");

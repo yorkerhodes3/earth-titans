@@ -24,3 +24,12 @@
 @media(max-width:520px){.mast-in{flex-wrap:wrap;gap:4px;padding-block:7px}.mast-in nav{flex-wrap:wrap}.setup fieldset{min-width:0}}
 .city-enter{position:absolute;right:9px;top:10px;display:flex;gap:4px}.city-enter button{background:#15352de8;color:#f8ffed;border:1px solid #90ab95;border-radius:4px;padding:5px 8px;font-size:.73rem}
 @media(max-width:620px){.city-enter{top:39px}}
+.scene-zoom{position:absolute;right:10px;bottom:44px;display:grid;gap:3px}.scene-zoom button,.city-enter button{color:#f3fff0;background:#163b34ed;border:1px solid #95afa0;border-radius:4px;cursor:pointer}.scene-zoom button{font:600 1.15rem var(--mono);min-width:40px;min-height:38px}.city-enter{max-width:calc(100% - 18px);flex-wrap:wrap;justify-content:end}.city-enter button{min-height:32px}
+.spoken-caption{position:absolute;bottom:42px;left:12px;right:62px;margin:0 auto;width:fit-content;max-width:68ch;background:#102423eb;color:#fff4d8;border-radius:4px;padding:8px 12px;font-size:clamp(.78rem,1.3vw,1.02rem);pointer-events:none}
+.explore-hint{padding:5px 15px 8px;font:.75rem/1.45 system-ui;color:#d9e7da;background:#193731}.explore-hint span[role=status]{color:#ffe5a7}
+#scene-dialog{width:100vw;max-width:none;height:100dvh;max-height:none;inset:0;padding:0;border:0;margin:0;background:#193731;color:#f5fff3}
+#scene-view:fullscreen,#scene-dialog #scene-view{width:100%;height:100%;box-sizing:border-box;display:flex;flex-direction:column;background:#193731;color:#f5fff3;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#scene-view:fullscreen .city-stage,#scene-dialog .city-stage{flex:1;min-height:0;height:auto}
+body.scene-open{overflow:hidden}.city-stage.diorama{background:radial-gradient(ellipse at 68% 12%,#f9efcb 0%,transparent 42%),linear-gradient(155deg,#91b7c1,#d7e5df 58%,#a7c7c1)}
+@media(pointer:coarse){.city-enter button,.scene-zoom button,.playback button{min-height:44px}.scene-zoom button{min-width:44px}}
+@media(max-height:500px){#scene-view:fullscreen .explore-hint,#scene-dialog .explore-hint,#scene-view:fullscreen #walk-keys span,#scene-dialog #walk-keys span{display:none}.city-controls{padding-block:4px}}

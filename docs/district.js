@@ -178,6 +178,15 @@ const MeridianDistrict = (() => {
     return 0;
   }
   function walker(p,bodies){const a={r:.36,angle:0,y:0,vy:0,grounded:true};spawn(a,p,bodies);a.y=terrain(a.x,a.z);return a;}
+  function landAt(x,z,bodies){
+    let best=null,dist=Infinity;
+    for(const p of pavement.values()){
+      const d=(p.x-x)**2+(p.z-z)**2;
+      if(d<dist&&clear({...p,r:.36},p.x,p.z,bodies)){best=p;dist=d;}
+    }
+    if(!best)throw Error("No open street landing in this district.");
+    return walker(best,bodies);
+  }
   function jump(a){
     if(!a.grounded)return;
     a.vy=6.1;a.grounded=false;
@@ -209,6 +218,6 @@ const MeridianDistrict = (() => {
     const hydroKW=9.81*flow*1.4*.60;
     return {windKW,hydroKW,windRate:windKW?wind*.45:0,wheelRate:flow*1.7};
   }
-  return {nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,jump,walk,generation};
+  return {nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
 })();
 if(typeof module!=="undefined")module.exports=MeridianDistrict;

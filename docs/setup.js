@@ -9,7 +9,11 @@ const MeridianSetup=(()=>{
     bulletin:{label:"Opening stock bulletin",options:{partial:"One in three",counter:"Only at counter",universal:"Everyone"},value:"partial"},
     rule:{label:"Default allocation rule",options:{open:"Public dispatch first",executive:"Private reserves first"},value:"open"},
     earth:{label:"Starting Earth integrity",min:7,max:18,step:1,value:18},treasury:{label:"Starting treasury (credits)",min:0,max:24,step:1,value:8},
-    camera:{label:"Opening camera",options:{promenade:"Market promenade",overlook:"Harbour overlook",forum:"Meridian floor",crowd:"Watch the gathering",square:"Square entrance · walk",walk:"Walk the streets",arcade:"North arcade · walk",mills:"Wind and canal works",wind:"Wind turbine close-up",wheel:"Waterwheel close-up",bay:"Receiving bay",follow:"Follow resident"},value:"promenade"},
+    camera:{label:"Opening camera",options:{promenade:"Market promenade",dollhouse:"Sky · dollhouse explorer",overlook:"Harbour overlook",forum:"Meridian floor",crowd:"Watch the gathering",square:"Square entrance · walk",walk:"Walk the streets",arcade:"North arcade · walk",mills:"Wind and canal works",wind:"Wind turbine close-up",wheel:"Waterwheel close-up",bay:"Receiving bay",follow:"Follow resident"},value:"promenade"},
+    touchDrag:{label:"Above the city",options:{orbit:"1 finger orbits · 2 pan",pan:"1 finger pans · 2 orbit"},value:"orbit"},
+    streetDrag:{label:"At street level",options:{look:"1 finger looks · 2 walk",steer:"1 finger walks & steers · 2 look"},value:"look"},
+    doubleTap:{label:"Double-tap landmark",options:{land:"Land on nearest street",zoom:"Zoom closer",off:"No double-tap action"},value:"land"},
+    sensitivity:{label:"Gesture sensitivity (×)",min:.5,max:2,step:.25,value:1},
     speed:{label:"Street clock speed",options:{"1":"1×","3":"3×","8":"8×"},value:"1"},
     lens:{label:"Opening reading lens",options:{"0":"Economic / GDP","1":"Financial","2":"Human rights","3":"Civic freedom","4":"Political authority","5":"Planetary"},value:"2"}
   };

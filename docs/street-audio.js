@@ -1,5 +1,5 @@
 "use strict";
-// Wordless, locally synthesized cues. No microphone, recordings, network or speech service.
+// Local crowd synthesis and on-demand prerecorded demo testimony share the same listener.
 const MeridianSound=(()=>{
   function spatial(camera,position){
     const delta=position.map((n,i)=>n-camera.eye[i]),d=Math.hypot(...delta);
@@ -8,7 +8,7 @@ const MeridianSound=(()=>{
   }
   // Pitch, glide, first/second formants, syllable length and onset times.
   const voices={
-    orate:[132,.13,560,1360,.20,[0,.24,.50,.66]],talk:[156,-.12,470,1540,.16,[0,.19,.38]],
+    talk:[156,-.12,470,1540,.16,[0,.19,.38]],
     anger:[106,-.20,640,1230,.23,[0,.28]],groans:[125,-.40,360,890,.68,[0,.09]],
     taunting:[185,.23,640,1590,.17,[0,.22,.53]],heckling:[155,-.15,740,1430,.21,[0,.27,.54]],
     joy:[204,.37,620,1130,.38,[0,.18,.47]]
@@ -38,7 +38,7 @@ const MeridianSound=(()=>{
     return buffer;
   }
   function sceneSound(){
-    let ctx=null,master=null;
+    let ctx=null,master=null,speechGain,speechPan,line=null,serial=0,speaking=false;
     const clips=new Map(),buses=new Map();
     async function enable(){
       const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -46,6 +46,8 @@ const MeridianSound=(()=>{
       ctx=new Context();
       if(!ctx.createStereoPanner)throw Error("This browser does not support stereo positioning.");
       master=ctx.createGain();master.gain.value=.26;master.connect(ctx.destination);
+      speechGain=ctx.createGain();speechPan=ctx.createStereoPanner();
+      speechGain.connect(speechPan);speechPan.connect(ctx.destination);
       await ctx.resume();
       if(ctx.state!=="running")throw Error("The browser did not grant audio playback.");
     }
@@ -55,11 +57,46 @@ const MeridianSound=(()=>{
       bus.next=0;
     }
     function quiet(){if(ctx)for(const bus of buses.values())mute(bus);}
+    function stopAddress(){
+      serial++;speaking=false;
+      if(line){line.onended=null;line.stop();line.disconnect();line=null;}
+    }
+    function positionAddress(camera){
+      if(!ctx)return;
+      const {gain,pan}=spatial(camera,[0,2.52,-12.3]);
+      speechGain.gain.setTargetAtTime(gain*.95,ctx.currentTime,.045);
+      speechPan.pan.setTargetAtTime(pan,ctx.currentTime,.045);
+    }
+    async function address(segments,onLine,onEnd){
+      if(!ctx||ctx.state!=="running")throw Error("Audio output is not available.");
+      stopAddress();speaking=true;const id=serial,engine=ctx;
+      try{
+        const bank=await MeridianAddresses.recordings();
+        if(id!==serial)return;
+        const buffers=await Promise.all(segments.map(async({key})=>{
+          if(!bank[key])throw Error(`Missing demo recording: ${key}.`);
+          if(!clips.has(key)){
+            const bytes=Uint8Array.from(atob(bank[key]),c=>c.charCodeAt(0));
+            const decoded=await engine.decodeAudioData(bytes.buffer);if(id!==serial)return null;
+            clips.set(key,decoded);
+          }
+          return clips.get(key);
+        }));
+        function play(i){
+          if(id!==serial)return;
+          if(i===segments.length){speaking=false;onEnd();return;}
+          const voice=engine.createBufferSource();voice.buffer=buffers[i];voice.connect(speechGain);
+          line=voice;voice.onended=()=>{voice.disconnect();if(line===voice)line=null;play(i+1);};
+          onLine(segments[i].text);voice.start();
+        }
+        play(0);
+      }catch(e){if(id===serial){stopAddress();throw e;}}
+    }
     async function disable(){
       if(!ctx)return;
-      quiet();const old=ctx;ctx=null;master=null;buses.clear();clips.clear();await old.close();
+      quiet();stopAddress();const old=ctx;ctx=null;master=null;buses.clear();clips.clear();await old.close();
     }
-    function update(camera,scene,speaker){
+    function update(camera,scene){
       if(!ctx||ctx.state!=="running")return;
       const heard=new Set(),now=ctx.currentTime;
       function emit(key,kind,pos,level,cadence){
@@ -78,7 +115,6 @@ const MeridianSound=(()=>{
         voice.connect(b.level);voice.onended=()=>{voice.disconnect();if(b.voice===voice)b.voice=null;};
         voice.start();b.voice=voice;b.next=now+Math.max(cadence,voice.buffer.duration/voice.playbackRate.value)+.24*(1+Math.sin(b.sequence));
       }
-      if(speaker>=0)emit("floor","orate",[0,2.52,-12.3],.8,1.35);
       for(const s of scene.sources.values())if(s.kind!=="silence")
         emit(s.kind,s.kind,[s.x,MeridianDistrict.terrain(s.x,s.z)+1.4,s.z],.38+.10*Math.min(4,s.count),1.04);
       let closest=null,dist=Infinity;
@@ -86,7 +122,7 @@ const MeridianSound=(()=>{
       if(closest)emit("neighbors","talk",[closest.x,MeridianDistrict.terrain(closest.x,closest.z)+1.5,closest.z],.36,1.8);
       for(const [key,b] of buses)if(!heard.has(key)&&(b.voice||b.next))mute(b);
     }
-    return {enable,disable,quiet,update,get enabled(){return ctx!==null;}};
+    return {enable,disable,quiet,update,address,stopAddress,positionAddress,get speaking(){return speaking;},get enabled(){return ctx!==null;}};
   }
   return {sceneSound,spatial,cue};
 })();

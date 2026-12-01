@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="meridian.css">
   <script defer src="data.js"></script><script defer src="engine.js"></script>
   <script defer src="setup.js"></script><script defer src="district.js"></script><script defer src="town.js"></script><script defer src="residents.js"></script><script defer src="crowd.js"></script><script defer src="street-audio.js"></script><script defer src="meridian-cloth.js"></script><script defer src="meridian-art.js"></script><script defer src="meridian-camera.js"></script><script defer src="meridian-live.js"></script><script defer src="floor.js"></script>
-  <script defer src="board.js"></script><script defer src="app.js"></script>
+  <script defer src="explore.js"></script><script defer src="addresses.js"></script><script defer src="board.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#board">Skip to board</a>
@@ -38,24 +38,29 @@
         </div>
         <div id="map" hidden></div>
         <div id="city">
+          <div id="scene-view" aria-label="District explorer">
           <div class="city-stage">
-            <canvas id="city-canvas" tabindex="0" aria-label="Meridian Basin in 3D. Drag to turn, choose a resident to follow, or use street camera controls below."></canvas>
+            <canvas id="city-canvas" tabindex="0" aria-label="Meridian Basin in 3D. Pinch to zoom, drag to explore, or use the camera buttons." aria-describedby="gesture-guide"></canvas>
             <span class="city-signal"><b id="city-status">LIVE</b> <span id="city-subtitle"></span></span>
-            <div class="city-enter"><button id="enter-walk">Walk with mouse</button><button id="enter-benches">Square &amp; benches</button></div>
+            <div class="city-enter"><button id="scene-full" aria-pressed="false">Full screen</button><button id="sky-view">Dollhouse</button><button id="enter-walk">Street level</button><button id="enter-benches">Square &amp; benches</button></div>
+            <div class="scene-zoom" aria-label="Camera zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+            <p id="spoken-caption" class="spoken-caption" hidden></p>
             <div class="city-caption"><span id="city-location">Meridian Basin · South Quay</span><time id="street-clock">00:00</time></div>
             <span id="city-tag" hidden></span><p id="city-error" role="alert" hidden></p>
           </div>
           <div class="city-controls">
             <label>Camera <select id="city-camera"></select></label>
             <label>Run <select id="city-input"></select></label>
-            <div class="playback"><button id="city-pause">Pause</button><button id="city-step">+1 s</button><button id="city-replay">Replay</button><select id="city-speed" aria-label="Street clock speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></div>
+            <div class="playback"><button id="street-address">Hear speaker</button><button id="city-pause">Pause</button><button id="city-step">+1 s</button><button id="city-replay">Replay</button><select id="city-speed" aria-label="Street clock speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></div>
           </div>
-          <div id="walk-keys" hidden><span>Hold the scene to walk; drag to steer. WASD / arrows also work. Face a riser and press Space to hop onto it.</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button> <button data-move="jump">Jump</button></div>
+          <div id="walk-keys" hidden><span>Mouse: hold to walk, drag to steer. WASD / arrows also work. Face a riser and press Space to hop onto it.</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button> <button data-move="jump">Jump</button></div>
+          <div class="explore-hint"><span id="gesture-guide"></span> <span id="fullscreen-note" role="status"></span></div>
+          </div>
           <div class="street-evidence"><label>Resident lens <select id="resident"></select></label><div><b id="city-stats"></b><p id="resident-read"></p></div></div>
           <p id="city-receipt"></p>
           <details class="city-study"><summary>Town life · call a crowd</summary><label>Occasion <select id="crowd-call"></select></label> <button id="call-event">Call / disperse</button> <button id="watch-event">Watch gathering ↑</button><p id="event-read"></p>
             <label>Audience response <select id="crowd-reaction"></select></label><p id="reaction-read"></p><small>Illustrative stage direction, not a vote or a measure of public opinion.</small></details>
-          <div class="city-study"><button id="street-sound" aria-pressed="false">Enable spatial sound</button> <span id="street-audio-note" role="status">Optional · wordless voices and crowd cues.</span></div>
+          <div class="city-study"><button id="street-sound" aria-pressed="false">Enable spatial sound</button> <span id="street-audio-note" role="status">Optional · spoken demo testimony and wordless crowd cues.</span></div>
           <div class="power-lab"><div><span class="technical">District generation</span><button id="view-mills">View mills ↗</button></div><dl><div><dt><button id="view-wind">Two wind rotors ↗</button></dt><dd id="wind-read"></dd></div><div><dt><button id="view-wheel">Canal waterwheel ↗</button></dt><dd id="hydro-read"></dd></div></dl><small id="site-inputs"></small><small>Modeled electrical output · energy since street replay, not guaranteed game lots.</small></div>
           <details class="city-study"><summary>Street experiment · does information create access?</summary><label>Who sees opening stock? <select id="city-bulletin"><option value="partial">One in three</option><option value="counter">Only at the counter</option><option value="universal">Every resident</option></select></label> <button id="run-trial">Compare both extremes</button><p id="trial-output" aria-live="polite"></p></details>
         </div>
@@ -80,8 +85,9 @@
     <div class="heading-row"><div><h2 id="council-title">The Meridian floor.</h2><p class="intro">Eight delegations. A claim is not an order. Test one before you reveal the other.</p></div><a href="#guide">Read seat briefs ↓</a></div>
     <article class="debate">
       <span class="kicker">Motion for deliberation</span><h3 id="motion"></h3><p id="rebuttal"></p><p id="falsifier"></p>
-      <div class="chamber-stage"><canvas id="chamber-canvas" aria-label="View across the benches to the current speaker on the Meridian"></canvas><div class="city-caption"><span id="chamber-speaker">The Meridian</span><small>PUBLIC FLOOR</small></div></div>
+      <div class="chamber-stage"><canvas id="chamber-canvas" aria-label="View across the benches to the current speaker on the Meridian"></canvas><p class="spoken-caption" id="chamber-caption" hidden></p><div class="city-caption"><span id="chamber-speaker">The Meridian</span><small>PUBLIC FLOOR</small></div></div>
       <button class="secondary" id="chamber-sound" aria-pressed="false">Enable spatial sound</button> <small id="chamber-audio-note" role="status">Optional · listen from the benches.</small>
+      <button class="secondary" id="chamber-address">Hear speaker</button><details class="fold"><summary>Speaker transcript · scripted demo</summary><p id="floor-transcript"></p></details>
       <div id="floor-input"><label>Delegation taking the floor <select id="speaker"></select></label> <button class="secondary" id="view-speaker">View speaker on the rostra ↑</button>
         <p>Clerk: record a public précis, not names or private notes. Minutes stay in this tab and are included in a downloaded round. Each seat argues, challenges, or explicitly yields. Choose orders only after the floor closes; reveal them together.</p>
         <div class="debate-fields"><label>Intervention <select id="speech-kind"><option value="argue">Argument</option><option value="challenge">Challenge</option><option value="yield">Yield the floor</option></select></label>
@@ -130,5 +136,6 @@
 </main>
 <footer><div class="wrap"><b>EARTH TITANS</b><span>Fictional quantities · no accounts · local-first</span></div></footer>
 <dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="toolbar"><button value="cancel" class="secondary" autofocus>Cancel</button><button value="yes" class="primary" id="confirm-yes">Confirm</button></div></form></dialog>
+<dialog id="scene-dialog" aria-label="Full-window district explorer"></dialog>
 </body>
 </html>
