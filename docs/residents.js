@@ -57,8 +57,8 @@ const MeridianStreets = (() => {
     if(!w.finished)w.elapsed+=dt;
     for(const a of w.people) {
       a.moving=false;
-      if((a.state==="home"||a.state==="unmet")&&distance(a,a.spot)>.38){
-        a.moving=!!D.steer(a,a.spot,a.speed*dt,w.bodies);continue;
+      if(a.state==="home"||a.state==="unmet"){
+        a.moving=D.settle(a,a.spot,a.speed*dt,w.bodies);continue;
       }
       if(!["outbound","diverting","returning"].includes(a.state))continue;
       const j=a.route[0],last=a.route.length<=1,p=last?a.spot:offset(a.id,j);

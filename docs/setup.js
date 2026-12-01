@@ -4,11 +4,12 @@ const MeridianSetup=(()=>{
     visitors:{label:"Additional townspeople",min:0,max:48,step:1,value:16},seed:{label:"Route seed",min:1,max:999999,step:1,value:3181},
     variance:{label:"Route variation",options:{"0":"Direct", "1":"Mixed", "2":"Meandering"},value:"1"},
     event:{label:"Convening magnet",options:{none:"Independent itineraries",debate:"Debate at the forum",argument:"Public argument at the market",shipment:"Food unloading at the quay",bout:"Staged exhibition bout"},value:"none"},
+    reaction:{label:"Gathered crowd reaction",options:{auto:"Mixed · by occasion",anger:"Anger",groans:"Groans",clapping:"Clapping",silence:"Silence",taunting:"Taunting",heckling:"Heckling",joy:"Joy"},value:"auto"},
     wind:{label:"Wind speed (m/s)",min:0,max:12,step:.5,value:7},flow:{label:"Canal flow (m³/s)",min:0,max:1.5,step:.05,value:.45},
     bulletin:{label:"Opening stock bulletin",options:{partial:"One in three",counter:"Only at counter",universal:"Everyone"},value:"partial"},
     rule:{label:"Default allocation rule",options:{open:"Public dispatch first",executive:"Private reserves first"},value:"open"},
     earth:{label:"Starting Earth integrity",min:7,max:18,step:1,value:18},treasury:{label:"Starting treasury (credits)",min:0,max:24,step:1,value:8},
-    camera:{label:"Opening camera",options:{promenade:"Market promenade",overlook:"Harbour overlook",forum:"Meridian floor",square:"Square entrance · walk",walk:"Walk the streets",arcade:"North arcade · walk",mills:"Wind and canal works",wind:"Wind turbine close-up",wheel:"Waterwheel close-up",bay:"Receiving bay",follow:"Follow resident"},value:"promenade"},
+    camera:{label:"Opening camera",options:{promenade:"Market promenade",overlook:"Harbour overlook",forum:"Meridian floor",crowd:"Watch the gathering",square:"Square entrance · walk",walk:"Walk the streets",arcade:"North arcade · walk",mills:"Wind and canal works",wind:"Wind turbine close-up",wheel:"Waterwheel close-up",bay:"Receiving bay",follow:"Follow resident"},value:"promenade"},
     speed:{label:"Street clock speed",options:{"1":"1×","3":"3×","8":"8×"},value:"1"},
     lens:{label:"Opening reading lens",options:{"0":"Economic / GDP","1":"Financial","2":"Human rights","3":"Civic freedom","4":"Political authority","5":"Planetary"},value:"2"}
   };

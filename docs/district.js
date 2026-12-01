@@ -77,6 +77,30 @@ const MeridianDistrict = (() => {
     }
     throw Error("No free pedestrian space near this entrance.");
   }
+  function directWalk(a,p,bodies){
+    if(bodies.some(b=>b!==a&&segment2(b.x,b.z,a,p)<(a.r+b.r+.025)**2))return false;
+    const steps=Math.max(1,Math.ceil(distance(a,p)/.35));
+    for(let i=1;i<=steps;i++){const x=a.x+(p.x-a.x)*i/steps,z=a.z+(p.z-a.z)*i/steps;
+      if(!walkable(x,z)||terrain(x,z)>1.05)return false;}
+    return true;
+  }
+  // Parking is a short final walk, not another indefinitely replanned journey.
+  // Reserve a directly reachable place beside an occupied destination.
+  function restPlace(a,preferred,bodies){
+    for(let i=0;i<48;i++){
+      const t=i*2.399963, r=.25*Math.sqrt(i),slot={x:preferred.x+r*Math.cos(t),z:preferred.z+r*Math.sin(t)};
+      if(!bodies.some(b=>b!==a&&b.rest&&distance(b.rest,slot)<a.r+b.r+.08)&&directWalk(a,slot,bodies))return slot;
+    }
+    return {x:a.x,z:a.z};
+  }
+  function settle(a,preferred,travel,bodies){
+    if(!a.rest)a.rest=restPlace(a,preferred,bodies);
+    const dx=a.rest.x-a.x,dz=a.rest.z-a.z,d=Math.hypot(dx,dz);
+    if(d<.08)return false;
+    const k=Math.min(d,travel)/d,x=a.x+dx*k,z=a.z+dz*k;
+    if(!clear(a,x,z,bodies)){a.rest={x:a.x,z:a.z};return false;}
+    a.heading=Math.atan2(dx,dz);a.phase+=d*k*3.1;a.x=x;a.z=z;return true;
+  }
   const pavement=new Map(),cell=(x,z)=>(x+40)*64+z+34;
   for(let x=-32;x<=33;x++)for(let z=-33;z<=26;z++){
     if(walkable(x,z)&&terrain(x,z)<1.05)pavement.set(cell(x,z),{x,z,links:[]});
@@ -85,7 +109,8 @@ const MeridianDistrict = (() => {
     const q=pavement.get(cell(p.x+dx,p.z+dz));
     if(q&&walkable(p.x+dx/2,p.z+dz/2)&&terrain(p.x+dx/2,p.z+dz/2)<1.05)p.links.push(q);
   }
-  function detour(a,target,bodies){
+  function detour(a,target,bodies,companion){
+    const radius=companion?Math.max(3.2,distance(a,companion)):Infinity;
     const blocked=new Set();
     for(const b of bodies)if(b!==a){
       for(let x=Math.floor(b.x-.9);x<=Math.ceil(b.x+.9);x++)for(let z=Math.floor(b.z-.9);z<=Math.ceil(b.z+.9);z++){
@@ -97,7 +122,7 @@ const MeridianDistrict = (() => {
     let start=null,nearest=Infinity;
     for(let x=Math.floor(a.x)-3;x<=Math.ceil(a.x)+3;x++)for(let z=Math.floor(a.z)-3;z<=Math.ceil(a.z)+3;z++){
       const key=cell(x,z),p=pavement.get(key);
-      if(!p||blocked.has(key))continue;
+      if(!p||blocked.has(key)||(companion&&distance(p,companion)>radius))continue;
       const d=distance(a,p);
       if(d<nearest&&walkable((a.x+x)/2,(a.z+z)/2)&&bodies.every(b=>b===a||segment2(b.x,b.z,a,p)>=(a.r+b.r)**2-1e-8)){start=p;nearest=d;}
     }
@@ -107,7 +132,7 @@ const MeridianDistrict = (() => {
     for(let i=0;i<queue.length&&bestD>.78;i++){
       const p=queue[i];
       for(const q of p.links){
-        if(prev.has(q)||blocked.has(cell(q.x,q.z)))continue;
+        if(prev.has(q)||blocked.has(cell(q.x,q.z))||(companion&&distance(q,companion)>radius))continue;
         queue.push(q);prev.set(q,p);
         const d=distance(q,target);if(d<bestD){best=q;bestD=d;}
       }
@@ -115,18 +140,38 @@ const MeridianDistrict = (() => {
     const route=[best];for(let p=best;p!==start;){p=prev.get(p);route.unshift(p);}
     return route;
   }
-  function steer(a,p,travel,bodies){
+  function steer(a,p,travel,bodies,companion){
     const remaining=distance(a,p);
-    if(!a.target||distance(a.target,p)>.72){a.target={...p};a.best=remaining;a.slow=0;a.detour=[];}
-    if(remaining<a.best-.23){a.slow=0;a.best=remaining;}else a.slow+=travel;
-    if(a.slow>2.6){a.detour=detour(a,p,bodies);a.slow=0;a.best=remaining;}
-    while(a.detour.length&&distance(a,a.detour[0])<.49)a.detour.shift();
+    if(!a.target||distance(a.target,p)>.72){
+      // Do not discard the way around a corner every time a companion takes a step.
+      if(!a.detour?.length||distance(a.target,p)>3){a.best=remaining;a.slow=0;a.detour=[];}
+      a.target={x:p.x,z:p.z};
+    }
+    while(a.detour.length&&distance(a,a.detour[0])<.49){a.detour.shift();a.best=Infinity;a.slow=0;}
+    const leg=distance(a,a.detour[0]||p);
+    if(leg<a.best-.23){a.slow=0;a.best=leg;}else a.slow+=travel;
+    if(a.slow>2.6){
+      a.detour=detour(a,p,bodies,companion);
+      if(a.detour.length<2){
+        // A packed junction can have no clear grid exit. Commit to one
+        // reachable step into less crowded space, not alternating pivots.
+        const near=bodies.filter(b=>a!==b&&distance(a,b)<3);
+        const pressure=q=>near.reduce((v,b)=>v+Math.max(0,2-distance(q,b)),0);
+        let best=pressure(a)-.3;
+        if(near.length>1)for(let i=0;i<8;i++){
+          const ang=a.heading+i*Math.PI/4,q={x:a.x+.9*Math.sin(ang),z:a.z+.9*Math.cos(ang)},cost=pressure(q);
+          if(cost<best&&(!companion||distance(q,companion)<3.2)&&directWalk(a,q,bodies)){best=cost;a.detour=[q];}
+        }
+      }
+      a.slow=0;a.best=Infinity;
+    }
     const next=a.detour[0]||p, dx=next.x-a.x,dz=next.z-a.z,d=Math.hypot(dx,dz);
     if(d<.05)return 0;
     const sway=(a.variation||0)*.105*Math.sin(a.phase*.27+(a.id||0))*Math.min(1,d/2);
     const h=Math.atan2(dx,dz)+sway,k=Math.min(travel,d),turn=a.turn||1;
-    for(const off of [0,.45,-.45,.94,-.94,1.43,-1.43,1.86,-1.86]){
+    for(const off of [0,.45,-.45,.94,-.94,1.43,-1.43]){
       const yaw=h+off*turn,x=a.x+k*Math.sin(yaw),z=a.z+k*Math.cos(yaw);
+      if(companion&&Math.hypot(x-companion.x,z-companion.z)>Math.max(3.2,distance(a,companion)))continue;
       if(!walkable(x,z)||terrain(x,z)>1.05||!clear(a,x,z,bodies))continue;
       a.x=x;a.z=z;a.heading=yaw;a.phase+=k*3.1;return k;
     }
@@ -164,6 +209,6 @@ const MeridianDistrict = (() => {
     const hydroKW=9.81*flow*1.4*.60;
     return {windKW,hydroKW,windRate:windKW?wind*.45:0,wheelRate:flow*1.7};
   }
-  return {nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,walker,jump,walk,generation};
+  return {nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,jump,walk,generation};
 })();
 if(typeof module!=="undefined")module.exports=MeridianDistrict;

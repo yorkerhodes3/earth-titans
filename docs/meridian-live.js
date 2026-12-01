@@ -10,7 +10,9 @@ function openMeridian(config) {
   let mode=isFoot(config.camera)?"walk":config.camera, walker=null, paused=motion.matches, speed=+config.speed, active=false, visible=false;
   let frame=0,last=null,remainder=0,painted=-1,lastText=-1,dirty=true,cam,drag=null,bay=0;
   let settings=null, streetReport, peopleOnScreen=[], cast=[], keys=new Set(), advancing=false;
-  let clothTime=0,gallery,galleryVisible=false,galleryPainted=-1;
+  let stageTime=0,gallery,galleryVisible=false,galleryPainted=-1,social,reaction=config.reaction,lastMix=-1;
+  const sound=MeridianSound.sceneSound();
+  const chamberCamera=cameras.basis([3.5,2.95,-3.9],[0,2.0,-13.1]);
   const fixed=1/20;
   function updateReadout(){
     if(!w)return;
@@ -19,13 +21,20 @@ function openMeridian(config) {
     $("city-stats").textContent=`${w.people.length} errands · ${config.visitors} townspeople · ${w.town.length-config.visitors} dogs · ${moving} walking · ${shares} served · ${w.people.filter(a=>a.state==="unmet").length} unfilled`;
     const g=w.groups[a.group];
     $("resident-read").textContent=g?`${a.name}, ${a.job} · ${g.members.map(m=>m.name).join(" + ")} · ${w.closed?"Settlement halted":`${g.gathered?"Stopped":"Heading out"}: ${g.label}`}.`:`${a.name}, ${a.job.toLowerCase()} · ${states[a.state]}. ${a.reason}`;
+    const acting=social.poses.get(a.id);
+    if(acting)$("resident-read").textContent+=acting.partner?` ${acting.kind==="talk"?"Speaking to":"Listening to"} ${acting.partner}.`:` Audience: ${acting.kind}.`;
     $("event-read").textContent=w.event==="none"?"No call active · households are on their own itineraries.":`${T.events[w.event].label} · ${w.groups.filter(g=>g.gathered).length}/${w.groups.length} households gathered · ${Math.max(0,Math.ceil(w.eventEnd-w.time))} s to dispersal.`;
+    $("watch-event").disabled=w.closed||w.event==="none";
+    $("reaction-read").textContent=w.closed?"The assembly is halted.":social.sources.size?`On site: ${[...social.sources.values()].map(s=>`${s.kind} (${s.count})`).join(" · ")}.`:
+      w.event==="none"?"Call a gathering to stage a reaction.":"Waiting for an audience to arrive.";
+    if(sound.enabled)soundNote(w.closed?"Sound enabled · assembly halted.":paused?"Sound enabled · press Play to hear the scene.":"Sound enabled · distance and direction follow the visible camera.");
     $("wind-read").textContent=`${w.power.windKW.toFixed(2)} kW · ${w.power.windKWh.toFixed(4)} kWh`;
     $("hydro-read").textContent=`${w.power.hydroKW.toFixed(2)} kW · ${w.power.hydroKWh.toFixed(4)} kWh`;
     $("site-inputs").textContent=`${config.wind} m/s wind · ${config.flow} m³/s canal flow · seed ${config.seed}`;
     $("city-pause").textContent=paused?"Play":"Pause";$("city-pause").setAttribute("aria-pressed",paused);
     $("city-status").textContent=w.closed?"REDLINE":paused?"PAUSED":w.finished?"CITY LIVE · ERRANDS COMPLETE":"LIVE";
     $("city-location").textContent=mode==="forum"?"The Meridian · debate floor":mode==="follow"?`Following ${a.name}`:mode==="walk"?(D.terrain(walker.x,walker.z)>1?"On the bleachers":D.terrain(walker.x,walker.z)>.1?"On the forum floor":"On foot · Meridian streets"):mode==="bay"?AtlasData.lanes[bay].destination:mode==="mills"?"East quay · generating works":mode==="wind"?"Sunbelt turbines":mode==="wheel"?"East quay · millrace":mode==="promenade"?"Via Meridiana · market promenade":"Meridian Basin · South Quay";
+    if(mode==="crowd")$("city-location").textContent=T.events[w.event]?.label||"Square · no active gathering";
   }
   function pose(){
     if(mode==="walk"){
@@ -33,6 +42,11 @@ function openMeridian(config) {
       return cameras.basis([x,walker.y+1.63,z],[x+Math.sin(yaw),walker.y+1.57,z-Math.cos(yaw)]);
     }
     const a=cast[profile];
+    if(mode==="crowd"){
+      const e=T.events[w.event]||T.events.debate, inland=w.event==="debate"||w.event==="argument"||w.event==="none";
+      const z=inland?e.z+1:e.z-3.1, yaw=angle+(inland?Math.PI:0);
+      return cameras.basis([e.x+Math.sin(yaw)*6.8,2.85,z+Math.cos(yaw)*6.8],[e.x,1.17,z]);
+    }
     if(mode==="mills")return cameras.basis([30+Math.sin(angle+.34)*25,10,4+Math.cos(angle+.34)*25],[28,2.4,3.8]);
     if(mode==="wind")return cameras.basis([24+Math.sin(angle)*13,7.3,-4+Math.cos(angle)*13],[23.8,4.7,-4]);
     if(mode==="wheel")return cameras.basis([36+Math.cos(angle)*8,3.2,10.8+Math.sin(angle)*8],[36,.9,10.8]);
@@ -58,7 +72,7 @@ function openMeridian(config) {
     if(!renderer||!w||!canvas.clientWidth)return;
     const ratio=Math.min(devicePixelRatio,renderer.backend==="WebGL"?1.5:1), width=Math.round(canvas.clientWidth*ratio),height=Math.round(canvas.clientHeight*ratio);
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-    cam=pose();renderer.draw(cam,art.dynamicWorld(w,speaker,scenery.cloth,clothTime),w.time,width,height);
+    cam=pose();renderer.draw(cam,art.dynamicWorld(w,speaker,scenery.cloth,stageTime,social),w.time,width,height);
     const cw=canvas.clientWidth,ch=canvas.clientHeight;
     peopleOnScreen=cast.map(a=>cameras.project([a.x,D.terrain(a.x,a.z)+(a.kind==="dog"?.4:a.kind==="child"?.85:1.1),a.z],cam,cw,ch));
     const a=cast[profile], p=peopleOnScreen[profile], tag=$("city-tag");
@@ -75,8 +89,8 @@ function openMeridian(config) {
     frame=0;const cityOn=active&&visible&&renderer;
     if(!w||document.hidden||(!cityOn&&!galleryVisible))return;
     const dt=last===null?0:Math.min(.2,(now-last)/1000);last=now;
-    const breeze=!paused&&!w.closed&&config.wind>0;
-    if(breeze)clothTime+=dt;
+    const live=!paused&&!w.closed;
+    if(live)stageTime+=dt;
     const pointerWalk=advancing&&performance.now()-drag.started>130;
     if(cityOn&&(keys.size||advancing||(walker&&!walker.grounded)))move(Number(pointerWalk||keys.has("w")||keys.has("arrowup"))-Number(keys.has("s")||keys.has("arrowdown")),Number(keys.has("d"))-Number(keys.has("a")),Number(keys.has("arrowright"))-Number(keys.has("arrowleft")),dt);
     if(cityOn&&!paused&&!w.closed){
@@ -84,10 +98,12 @@ function openMeridian(config) {
       while(remainder>=fixed){streets.step(w,fixed);remainder-=fixed;}
       dirty=true;
     }
+    social=MeridianCrowd.observe(w,reaction,stageTime);
     if(cityOn&&dirty&&(now-painted>=(renderer.backend==="WebGL"?32:85)||paused)){paint();painted=now;}
-    if(galleryVisible&&gallery&&breeze&&now-galleryPainted>=100){drawChamber();galleryPainted=now;}
+    if(galleryVisible&&gallery&&live&&now-galleryPainted>=100){drawChamber();galleryPainted=now;}
+    if(live&&sound.enabled&&now-lastMix>=75){sound.update(cityOn?pose():chamberCamera,social,speaker);lastMix=now;}
     if(cityOn&&now-lastText>240){updateReadout();lastText=now;}
-    if((cityOn&&((!paused&&!w.closed)||dirty||keys.size||advancing||(walker&&!walker.grounded)))||(galleryVisible&&gallery&&breeze))frame=requestAnimationFrame(tick);
+    if((cityOn&&(live||dirty||keys.size||advancing||(walker&&!walker.grounded)))||(galleryVisible&&gallery&&live))frame=requestAnimationFrame(tick);
     else updateReadout();
   }
   function wake() {
@@ -95,7 +111,7 @@ function openMeridian(config) {
     if(w&&!document.hidden&&((active&&visible&&renderer)||galleryVisible)&&!frame){last=null;frame=requestAnimationFrame(tick);}
   }
   function release(){advancing=false;drag=null;keys.clear();}
-  function stop(){cancelAnimationFrame(frame);frame=0;last=null;release();}
+  function stop(){cancelAnimationFrame(frame);frame=0;last=null;release();sound.quiet();}
   function visibilityChanged(){
     if(!active||!visible)release();
     if(document.hidden||(!(active&&visible)&&!galleryVisible))stop();else wake();
@@ -125,7 +141,8 @@ function openMeridian(config) {
     walker=null;if(mode==="walk")putWalker($("city-camera").value);
     cast=[...w.people,...w.town];$("crowd-call").value=config.event;
     $("trial-output").textContent="";
-    profile=Math.min(profile,cast.length-1);remainder=0;last=null;clothTime=0;
+    profile=Math.min(profile,cast.length-1);remainder=0;last=null;stageTime=0;sound.quiet();
+    reaction=$("crowd-reaction").value;social=MeridianCrowd.observe(w,reaction,stageTime);
     $("city-subtitle").textContent=(actual?(choice==="actual"?"Filed settlement":"Counterfactual · not filed"):"Rehearsal · not filed")+` / R0${index+1}`;
     $("resident").innerHTML=cast.map((a,i)=>`<option value="${i}">${a.name} · ${a.job}</option>`).join("");$("resident").value=profile;
     $("city-receipt").textContent=AtlasData.lanes.map((l,i)=>`${l.short} ${r.landed[i]}/${AtlasData.cases[index].demand[i]}`).join(" · ")+" (landed/target). One lot serves four illustrative errands.";
@@ -147,7 +164,7 @@ function openMeridian(config) {
       if(!gallery)gallery=cameras.create(chamber,scenery);
       const ratio=Math.min(devicePixelRatio,1.5),width=Math.round(chamber.clientWidth*ratio),height=Math.round(chamber.clientHeight*ratio);
       if(chamber.width!==width||chamber.height!==height){chamber.width=width;chamber.height=height;}
-      gallery.draw(cameras.basis([3.5,2.95,-3.9],[0,2.0,-13.1]),art.dynamicWorld(w,speaker,scenery.cloth,clothTime),w.time,chamber.width,chamber.height);
+      gallery.draw(chamberCamera,art.dynamicWorld(w,speaker,scenery.cloth,stageTime,social),w.time,chamber.width,chamber.height);
     }catch(e){$("chamber-speaker").textContent+=` · Scene unavailable: ${e.message}`;}
   }
   new IntersectionObserver(([entry])=>{galleryVisible=entry.isIntersecting;if(galleryVisible)drawChamber();visibilityChanged();}).observe(chamber);
@@ -158,16 +175,36 @@ function openMeridian(config) {
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibilityChanged();}).observe(canvas);
   new ResizeObserver(()=>wake()).observe(canvas);
   document.addEventListener("visibilitychange",visibilityChanged);
-  motion.addEventListener("change",()=>{if(motion.matches){paused=true;updateReadout();wake();}});
-  for(const [id,key] of [["city-camera","camera"],["crowd-call","event"]])for(const [v,label] of Object.entries(MeridianSetup.fields[key].options))$(id).add(new Option(label,v));
+  window.addEventListener("pagehide",stop);window.addEventListener("pageshow",visibilityChanged);
+  motion.addEventListener("change",()=>{if(motion.matches){paused=true;sound.quiet();updateReadout();wake();}});
+  for(const [id,key] of [["city-camera","camera"],["crowd-call","event"],["crowd-reaction","reaction"]])for(const [v,label] of Object.entries(MeridianSetup.fields[key].options))$(id).add(new Option(label,v));
+  $("crowd-reaction").value=reaction;
+  const soundButtons=[$("street-sound"),$("chamber-sound")];
+  function soundNote(message){for(const id of ["street-audio-note","chamber-audio-note"])if($(id).textContent!==message)$(id).textContent=message;}
+  for(const button of soundButtons)button.onclick=async()=>{
+    soundButtons.forEach(b=>b.disabled=true);
+    let message;
+    try {
+      if(sound.enabled)await sound.disable();else await sound.enable();
+      message=sound.enabled?(paused?"Sound enabled · press Play to hear the scene.":"Sound enabled · listener follows the visible camera."):"Spatial sound is off.";
+    }catch(e){await sound.disable();message=`Sound unavailable: ${e.message} Gestures remain available.`;}
+    finally{
+      for(const b of soundButtons){b.disabled=false;b.textContent=sound.enabled?"Mute spatial sound":"Enable spatial sound";b.setAttribute("aria-pressed",sound.enabled);}
+      soundNote(message);
+    }
+    wake();
+  };
   $("city-camera").onchange=e=>selectMode(e.target.value);
   for(const [id,m] of [["enter-walk","walk"],["enter-benches","square"]])$(id).onclick=()=>{selectMode(m);canvas.focus({preventScroll:true});};
   $("city-camera").value=config.camera;$("walk-keys").hidden=mode!=="walk";
   $("city-speed").value=config.speed;$("city-bulletin").value=config.bulletin;
-  $("call-event").onclick=()=>{T.setEvent(w,$("crowd-call").value);updateReadout();wake();};
+  function changedAudience(){social=MeridianCrowd.observe(w,reaction,stageTime);sound.quiet();updateReadout();drawChamber();wake();}
+  $("call-event").onclick=()=>{T.setEvent(w,$("crowd-call").value);changedAudience();};
+  $("crowd-reaction").onchange=e=>{reaction=e.target.value;changedAudience();};
+  $("watch-event").onclick=()=>{selectMode("crowd");canvas.scrollIntoView({block:"center"});};
   for(const [id,m] of [["view-mills","mills"],["view-wind","wind"],["view-wheel","wheel"]])$(id).onclick=()=>{selectMode(m);canvas.scrollIntoView({block:"center"});};
   $("resident").onchange=e=>{profile=+e.target.value;selectMode("follow");};
-  $("city-pause").onclick=()=>{paused=!paused;updateReadout();wake();};
+  $("city-pause").onclick=()=>{paused=!paused;if(paused)sound.quiet();updateReadout();wake();};
   $("city-speed").onchange=e=>{speed=+e.target.value;wake();};
   $("city-input").onchange=reset;$("city-replay").onclick=reset;
   $("city-bulletin").onchange=reset;
@@ -177,7 +214,7 @@ function openMeridian(config) {
     $("trial-output").textContent=w.closed?"Both trials halted at the ecological floor. No distribution took place.":
       `Counter-only → universal opening bulletin: empty visits ${a.emptyVisits} → ${b.emptyVisits}; total street metres ${a.streetMetres} → ${b.streetMetres}; served errands ${a.served} → ${b.served}. ${a.pendingAt300s||b.pendingAt300s?`At the 300 s cutoff, ${a.pendingAt300s||0} → ${b.pendingAt300s||0} errands were still in progress. `:""}Same setup, initial crowd call, starting positions and receipts; no walking observer. Posting stock does not reserve a place.`;
   };
-  $("city-step").onclick=()=>{paused=true;for(let i=0;i<20;i++)streets.step(w,fixed);if(!w.closed)clothTime++;updateReadout();wake();};
+  $("city-step").onclick=()=>{paused=true;sound.quiet();for(let i=0;i<20;i++)streets.step(w,fixed);if(!w.closed)stageTime++;social=MeridianCrowd.observe(w,reaction,stageTime);updateReadout();drawChamber();wake();};
   $("walk-keys").onclick=e=>{const b=e.target.closest("[data-move]");if(b){const k=b.dataset.move;if(k==="jump")D.jump(walker);else move(k==="ahead"?1:k==="back"?-1:0,0,k==="left"?-1:k==="right"?1:0,.38);wake();}};
   canvas.onkeydown=e=>{const k=e.key.toLowerCase();if(mode==="walk"&&[" ","w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){e.preventDefault();if(k===" "){if(!e.repeat)D.jump(walker);}else keys.add(k);wake();}};
   canvas.onkeyup=e=>keys.delete(e.key.toLowerCase());canvas.onblur=release;
@@ -196,7 +233,7 @@ function openMeridian(config) {
   };
   setup();
   return {set,observation:()=>({run:$("city-input").value,seconds:w.time,bulletin:$("city-bulletin").value,
-    currentEvent:w.event,extraResidents:config.visitors,dogs:w.town.length-config.visitors,
+    currentEvent:w.event,reactionTreatment:reaction,stagedReactions:Object.fromEntries([...social.sources].map(([key,v])=>[key,v.count])),extraResidents:config.visitors,dogs:w.town.length-config.visitors,
     windKW:w.power.windKW,hydroKW:w.power.hydroKW,windKWh:w.power.windKWh,hydroKWh:w.power.hydroKWh}),
     show(on){active=on;visibilityChanged();},bay(i){bay=i;selectMode("bay");},floor(seat,visit){speaker=seat;drawChamber();if(visit)selectMode("forum");else wake();}};
 }

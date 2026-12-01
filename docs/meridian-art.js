@@ -210,9 +210,16 @@ const MeridianArt = (() => {
     m.rigidLength=m.v.length;MeridianCloth.draw(m,m.cloth.filter(f=>f.type==="awning"),0,0);
     return m;
   }
-  function person(m,x,y,z,id,heading,phase,moving,coat,carrying=false,orator=false,lane=-1,kind="man") {
+  function person(m,x,y,z,id,heading,phase,moving,coat,carrying=false,orator=false,lane=-1,kind="man",gesture="idle",time=0) {
     const base=m.v.length;
-    const s=Math.sin(heading),c=Math.cos(heading), p=(u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c];
+    const pose=moving?null:MeridianCrowd.posture(gesture,id,time);
+    const s=Math.sin(heading),c=Math.cos(heading),p=(u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c];
+    const head=(u,v,w)=>{
+      if(!pose)return p(u,v,w);
+      const cy=Math.cos(pose.turn),sy=Math.sin(pose.turn),cn=Math.cos(pose.nod),sn=Math.sin(pose.nod),dy=v-1.42;
+      const f=dy*sn+w*cn;
+      return p(u*cy+f*sy,1.42+dy*cn-w*sn,-u*sy+f*cy);
+    };
     const stride=moving?Math.sin(phase)*.34:0, skinColor=skin[id%skin.length];
     m.ring(x+.13,y+.055,z+.08,.39,.005,.39,"#b4a488",8,.56);
     for(const side of [-1,1]){
@@ -221,27 +228,38 @@ const MeridianArt = (() => {
       m.beam(p(side*.1,.48,stride*side*.54+.06),foot,.067,"#4d5e66");
       m.box(foot[0],y+.065,foot[2],.18,.12,.22,"#574d45");
       const speaking=orator&&side===1;
-      const elbow=p(side*(speaking?.32:.25),speaking?1.26:1.02,-stride*side*.32), hand=p(side*(speaking?.48:.245),speaking?1.54:.83,-stride*side*.7+.08);
+      const arm=side===1?1:0;
+      const elbow=pose?p(...pose.elbows[arm]):p(side*(speaking?.32:.25),speaking?1.26:1.02,-stride*side*.32);
+      const hand=pose?p(...pose.hands[arm]):p(side*(speaking?.48:.245),speaking?1.54:.83,-stride*side*.7+.08);
       m.beam(p(side*.19,1.32,0),elbow,.083,coat);m.beam(elbow,hand,.062,skinColor);
       if(carrying&&side===1)m.box(hand[0],hand[1]-.28,hand[2],.29,.29,.26,"#c99c59");
       if(side===-1&&lane===0){m.ring(hand[0],hand[1]-.32,hand[2],.10,.23,.17,"#ad6947",9);m.ring(hand[0],hand[1]-.09,hand[2],.17,.085,.075,tile,9);}
     }
-    m.ring(x,y+.74,z,.238,.32,.201,coat,8,.78);m.ring(x,y+1.06,z,.201,.28,.255,coat,8,.78);m.ring(x,y+1.34,z,.095,.13,.10,skinColor,7);
-    m.ring(x,y+1.44,z,.144,.24,.155,skinColor,8,.94);m.ring(x,y+1.66,z,.158,.09,.13,"#51433a",8);
-    const nose=p(0,1.56,.145);m.box(...nose,.053,.063,.065,skinColor);
-    for(const side of [-1,1]){const eye=p(side*.064,1.60,.128);m.box(...eye,.036,.023,.032,"#4c403b");}
+    m.ring(...p(0,.74,0),.238,.32,.201,coat,8,.78);m.ring(...p(0,1.06,0),.201,.28,.255,coat,8,.78);m.ring(...p(0,1.34,0),.095,.13,.10,skinColor,7);
+    m.ring(...head(0,1.44,0),.144,.24,.155,skinColor,8,.94);m.ring(...head(0,1.66,0),.158,.09,.13,"#51433a",8);
+    const nose=head(0,1.56,.145);m.box(...nose,.053,.063,.065,skinColor);
+    for(const side of [-1,1]){const eye=head(side*.064,1.60,.128);m.box(...eye,.036,.023,.032,"#4c403b");}
+    if(pose)m.beam(head(-.041,1.505,.139),head(.041,1.505,.139),.006+pose.mouth*.45,"#714c42");
     if(orator || id%3===2){
       m.face([p(-.20,1.34,.12),p(-.07,1.36,.18),p(.19,.84,.12),p(.13,.74,.15)],orator?marble:"#dac6a0");
     }
     if(lane===2)m.face([p(-.17,1.17,.17),p(.17,1.17,.17),p(.19,.69,.19),p(-.19,.69,.19)],"#e5d7b6");
     if(lane===1||lane===3){const bag=p(-.19,.76,-.07);m.box(...bag,.14,.29,.29,wood);}
     if(kind==="woman"){
-      const braid=p(0,1.51,-.14);m.ring(...braid,.10,.19,.12,id%4?"#574439":"#795843",8);
+      const braid=head(0,1.51,-.14);m.ring(...braid,.10,.19,.12,id%4?"#574439":"#795843",8);
       if(id%3!==1)m.ring(x,y+.51,z,.30,.39,.19,coat,8,.81);
-      else {const bun=p(0,1.63,-.18);m.ring(...bun,.10,.12,.08,"#51433a",8);}
+      else {const bun=head(0,1.63,-.18);m.ring(...bun,.10,.12,.08,"#51433a",8);}
     }
-    if(id%3===0){m.ring(x,y+1.66,z,.22,.035,.22,"#d6b77d",10);m.ring(x,y+1.7,z,.14,.08,.105,"#c7a86f",9);}
-    if(kind==="child")for(let i=base;i<m.v.length;i+=6){m.v[i]=x+(m.v[i]-x)*.69;m.v[i+1]=y+(m.v[i+1]-y)*.69;m.v[i+2]=z+(m.v[i+2]-z)*.69;}
+    if(id%3===0){m.ring(...head(0,1.66,0),.22,.035,.22,"#d6b77d",10);m.ring(...head(0,1.7,0),.14,.08,.105,"#c7a86f",9);}
+    // Skin the upper body as a unit so the neck, sleeves and carried props
+    // follow the gesture without translating stationary feet or collision discs.
+    if(pose||kind==="child")for(let i=base;i<m.v.length;i+=6){
+      if(pose){
+        const k=Math.max(0,Math.min(1,(m.v[i+1]-y-.70)/.74));
+        m.v[i]+=k*(pose.sway*c+pose.lean*s);m.v[i+1]+=k*pose.lift;m.v[i+2]+=k*(-pose.sway*s+pose.lean*c);
+      }
+      if(kind==="child"){m.v[i]=x+(m.v[i]-x)*.69;m.v[i+1]=y+(m.v[i+1]-y)*.69;m.v[i+2]=z+(m.v[i+2]-z)*.69;}
+    }
   }
   function dog(m,a){
     const y=MeridianDistrict.terrain(a.x,a.z),c=Math.cos(a.heading),s=Math.sin(a.heading),p=(u,h,v)=>[a.x+u*c+v*s,y+h,a.z-u*s+v*c];
@@ -278,12 +296,13 @@ const MeridianArt = (() => {
       m.box(35.15+(i%4)*.50,-.50,z,.23,.012,.51,"#98cecb");
     }
   }
-  function dynamicWorld(w,speaker,cloth,clothTime=w.time) {
+  function dynamicWorld(w,speaker,cloth,stageTime,social) {
     const m=new Mesh(), t=w.time;
-    MeridianCloth.draw(m,cloth,clothTime,w.config.wind);
+    MeridianCloth.draw(m,cloth,stageTime,w.config.wind);
     for(const a of [...w.people,...w.town]) {
       if(a.kind==="dog"){dog(m,a);continue;}
-      person(m,a.x,MeridianDistrict.terrain(a.x,a.z),a.z,a.id,a.heading,a.phase,a.moving,banners[(a.id*5)%8],a.received,false,a.lane??-1,a.kind);
+      const pose=social.poses.get(a.id);
+      person(m,a.x,MeridianDistrict.terrain(a.x,a.z),a.z,a.id,pose?.heading??a.heading,a.phase,a.moving,banners[(a.id*5)%8],a.received,false,a.lane??-1,a.kind,pose?.kind,stageTime);
     }
     for(const g of w.groups)for(const a of g.members)if(a.kind==="dog"){
       const p=g.members[0],nearSide=Math.sign((a.x-p.x)*Math.cos(p.heading)-(a.z-p.z)*Math.sin(p.heading))||1;
@@ -292,11 +311,11 @@ const MeridianArt = (() => {
       const slack=hand.map((v,i)=>(v+collar[i])*.5-(i===1?.12:0));
       m.beam(hand,slack,.015,wood);m.beam(slack,collar,.015,wood);
     }
-    MeridianDistrict.vendors.forEach(([x,z],i)=>person(m,x,.05,z,i+11,.13*Math.sin(t*.49+i),0,false,banners[i],false,true,-1,i%2?"man":"woman"));
+    MeridianDistrict.vendors.forEach(([x,z],i)=>person(m,x,.05,z,i+11,.13*Math.sin(stageTime*.49+i),0,false,banners[i],false,true,-1,i%2?"man":"woman","talk",stageTime));
     for(let i=0;i<8;i++){
       const active=i===speaker, side=i%2?1:-1;
       person(m,active?0:side*(4.35+Math.floor(i/4)*1.36),active?.94:1.32+Math.floor(i/4)*.34,
-        forum.z+(active?.7:(Math.floor(i/2)%2?1.8:-.7)),i+3,active?0:-side*Math.PI/2,0,false,banners[i],false,active,-1,i%2?"man":"woman");
+        forum.z+(active?.7:(Math.floor(i/2)%2?1.8:-.7)),i+3,active?0:-side*Math.PI/2,0,false,banners[i],false,active,-1,i%2?"man":"woman",active?"orate":"listen",stageTime);
     }
     const x=-2+3*Math.sin(t*.022),y=-1.42+Math.sin(t*.8)*.07,z=33;
     m.ring(x,y,z,4.4,.73,5.2,"#435e60",10,.31);m.ring(x,y+.73,z,5.22,.15,5.22,"#b78052",10,.31);

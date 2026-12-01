@@ -15,6 +15,8 @@ An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatc
 7. Enter **The Meridian floor**. Each round, all eight delegations have an opportunity to argue, challenge, or yield. A substantive intervention needs an evidence basis and a numerical forecast. Once the hearing closes, choose orders, register compacts, reveal together and settle. For a quick tour use **Load example sheet → Confirm → Settle round** instead.
 8. Compare forecast to arrivals, or replay the same choices under another queue. Download the round evidence and use the [graduate design studio](FIELD-MANUAL.md#graduate-design-studio) for the next student-led iteration. Drafts and public minutes normally survive refresh in `sessionStorage`; closing the tab can discard them. No names, private notes or cross-device synchronization are needed.
 
+**Listen to the square:** in **Town life**, call a gathering, choose **Watch gathering**, and leave **Audience response** on *Mixed* or select a specific reaction. Reactions begin when people arrive. Idle neighbors turn to each other, speak in turns and nod. **Enable spatial sound** adds optional wordless, synthesized voices and crowd cues: approach to hear them more clearly, turn to move them across stereo, or mute without losing the gestures and text. Audience silence leaves an active forum speaker audible. No sound files, microphone, or network access are required.
+
 ### Hosting and optional AI
 
 GitHub Pages source: **Settings → Pages → Deploy from a branch → `main` → `/docs`**. There is no build step. Asset paths are relative, so a repository subpath or a downloaded folder both work. Only the static site belongs in the publish directory.

@@ -47,6 +47,18 @@ test("route seeds reproduce movement and change itineraries; crowd scale leaves 
   assert.deepEqual(full.initial,empty.initial);assert.equal(full.people.length,empty.people.length);
   const angled=D.path(29,0);assert.ok(angled.includes(28));assert.ok(D.walkable(-27.5,-27));assert.equal(D.walkable(-23,-27),false);
 });
+test("arrived neighbors park without marching around an occupied spot, and companions do not get left at a corner",()=>{
+  const w=world();seconds(w,95);
+  assert.ok(w.finished);
+  const parked=w.people.map(a=>[a.x,a.z,a.phase]);
+  let maxGap=0;
+  for(let i=0;i<1000;i++){
+    S.step(w,.05);
+    for(const g of w.groups)for(const a of g.members)maxGap=Math.max(maxGap,D.distance(a,g.guide));
+  }
+  assert.deepEqual(w.people.map(a=>[a.x,a.z,a.phase]),parked);
+  assert.ok(w.people.every(a=>!a.moving));assert.ok(maxGap<4);
+});
 test("walking dogs usually lead or walk abreast of their handler, within leash reach",()=>{
   const w=world(),pairs=w.groups.map(g=>[g.members[0],g.members.find(a=>a.kind==="dog")]).filter(([,dog])=>dog);
   let samples=0,forward=0,close=0;
