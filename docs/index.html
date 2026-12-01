@@ -10,15 +10,15 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="meridian.css">
   <script defer src="data.js"></script><script defer src="engine.js"></script>
-  <script defer src="residents.js"></script><script defer src="meridian-art.js"></script><script defer src="meridian-camera.js"></script><script defer src="meridian-live.js"></script><script defer src="floor.js"></script>
+  <script defer src="setup.js"></script><script defer src="district.js"></script><script defer src="town.js"></script><script defer src="residents.js"></script><script defer src="meridian-art.js"></script><script defer src="meridian-camera.js"></script><script defer src="meridian-live.js"></script><script defer src="floor.js"></script>
   <script defer src="board.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#board">Skip to board</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
-  <nav aria-label="Assembly"><a href="#board">City</a><a href="#council">Debate</a><a href="#guide">Field guide</a></nav>
-  <span class="edition">Seminar edition <b>02</b></span>
+  <nav aria-label="Assembly"><a href="#board">City</a><a href="#council">Debate</a><a href="#guide">Field guide</a><a id="admin-link" href="admin.html">Setup</a></nav>
+  <span class="edition">Seminar edition <b>03</b></span>
 </div></header>
 <main class="wrap" id="top">
   <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Global affairs lab &nbsp;/&nbsp; Simulation 001</div>
@@ -28,6 +28,7 @@
   </div>
   <noscript>This interactive atlas needs JavaScript. The repository's field manual contains the rules for paper play.</noscript>
   <p class="notice" id="storage-note" role="alert" hidden></p>
+  <p class="notice" id="setup-error" role="alert" hidden></p>
   <section id="board" aria-labelledby="board-title">
     <div class="section-head"><div class="kicker">01 &nbsp;/&nbsp; City observatory</div><label class="inline-label">Inspect round <select id="history"></select></label></div>
     <div class="atlas-grid">
@@ -40,17 +41,20 @@
           <div class="city-stage">
             <canvas id="city-canvas" tabindex="0" aria-label="Meridian Basin in 3D. Drag to turn, choose a resident to follow, or use street camera controls below."></canvas>
             <span class="city-signal"><b id="city-status">LIVE</b> <span id="city-subtitle"></span></span>
+            <div class="city-enter"><button id="enter-walk">Walk with mouse</button><button id="enter-benches">Square &amp; benches</button></div>
             <div class="city-caption"><span id="city-location">Meridian Basin · South Quay</span><time id="street-clock">00:00</time></div>
             <span id="city-tag" hidden></span><p id="city-error" role="alert" hidden></p>
           </div>
           <div class="city-controls">
-            <label>Camera <select id="city-camera"><option value="promenade">Market promenade</option><option value="overlook">Harbour overlook</option><option value="forum">The Meridian floor</option><option value="bay">Receiving bay</option><option value="walk">Walk the streets</option><option value="follow">Follow resident</option></select></label>
+            <label>Camera <select id="city-camera"></select></label>
             <label>Run <select id="city-input"></select></label>
             <div class="playback"><button id="city-pause">Pause</button><button id="city-step">+1 s</button><button id="city-replay">Replay</button><select id="city-speed" aria-label="Street clock speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></div>
           </div>
-          <div id="walk-keys" hidden><span>Focus scene: WASD to walk, arrows to turn, or</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button></div>
+          <div id="walk-keys" hidden><span>Hold the scene to walk; drag to steer. WASD / arrows also work. Face a riser and press Space to hop onto it.</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button> <button data-move="jump">Jump</button></div>
           <div class="street-evidence"><label>Resident lens <select id="resident"></select></label><div><b id="city-stats"></b><p id="resident-read"></p></div></div>
           <p id="city-receipt"></p>
+          <details class="city-study"><summary>Town life · call a crowd</summary><label>Occasion <select id="crowd-call"></select></label> <button id="call-event">Call / disperse</button><p id="event-read"></p></details>
+          <div class="power-lab"><div><span class="technical">District generation</span><button id="view-mills">View mills ↗</button></div><dl><div><dt><button id="view-wind">Two wind rotors ↗</button></dt><dd id="wind-read"></dd></div><div><dt><button id="view-wheel">Canal waterwheel ↗</button></dt><dd id="hydro-read"></dd></div></dl><small id="site-inputs"></small><small>Modeled electrical output · energy since street replay, not guaranteed game lots.</small></div>
           <details class="city-study"><summary>Street experiment · does information create access?</summary><label>Who sees opening stock? <select id="city-bulletin"><option value="partial">One in three</option><option value="counter">Only at the counter</option><option value="universal">Every resident</option></select></label> <button id="run-trial">Compare both extremes</button><p id="trial-output" aria-live="polite"></p></details>
         </div>
         <div id="lanes" class="lane-strip" aria-label="Inspect cargo"></div>

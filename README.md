@@ -1,6 +1,6 @@
 # Earth Titans
 
-**[Play the Meridian Assembly](https://yorkerhodes3.github.io/earth-titans/)** · [Concept for review](CONCEPT-IDEA.md) · [Instructor's field manual & research](FIELD-MANUAL.md)
+**[Play the Meridian Assembly](https://yorkerhodes3.github.io/earth-titans/)** · **[Instructor setup](https://yorkerhodes3.github.io/earth-titans/admin.html)** · [Concept for review](CONCEPT-IDEA.md) · [Instructor's field manual & research](FIELD-MANUAL.md)
 
 An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatch, reserve, restore or overdraw four resources; negotiate public compacts and try to meet an institutional mandate. A shared ecological redline overrides every individual score. The four-round class plan, including debrief, is 120 minutes. This is a **concept prototype**, not a forecast or a representation of any real leader's private beliefs.
 
@@ -8,9 +8,11 @@ An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatc
 
 1. Use the Pages link, or download the repository, extract it, and double-click [docs/index.html](docs/index.html). Keep the adjacent files together. No server, npm, fonts, map tiles, API keys or accounts are required.
 2. In **Field guide**, print the eight dossiers before projecting the board. Assign one seat per person. Use **Run the session** for the schedule and scoring.
-3. Start in the **living port**: watch the market, choose the harbour or forum camera, walk the streets or follow a kitchen runner. Compare the public-first and reserves-first **rehearsals**. These never file orders. **Street experiment** lets you change public access to stock information while holding the receipt fixed.
-4. Enter **The Meridian floor**. Each round, all eight delegations have an opportunity to argue, challenge, or yield. A substantive intervention needs an evidence basis and a numerical forecast. Once the hearing closes, choose orders, register compacts, reveal together and settle. For a quick tour use **Load example sheet → Confirm → Settle round** instead.
-5. Compare the recorded forecast to actual arrivals; walk the same city under the alternate queue. Download round evidence and use the [graduate design studio](FIELD-MANUAL.md#graduate-design-studio) for the next student-led iteration. Drafts and public minutes normally survive refresh in `sessionStorage`; closing the tab can discard them. No names, private notes or cross-device synchronization are needed.
+3. Use **Setup** (or open [the offline instructor console](docs/admin.html)) to set opening balances, queue default, additional townspeople, seed, route variation, crowd call, bulletin, wind, flow, opening camera, speed, lens and optional proxy origin. **Apply & return** preserves filed rounds. **Prepare a new assembly** requires confirmation before replacing them. Public setup values travel in the URL, not class minutes or a proxy key.
+4. Start in the **living port**. **Walk with mouse:** hold the primary button to move, drag horizontally to steer, release to stop; a tap takes one step. WASD/arrows and touch buttons also work. Choose **Square & benches**, then press **Space** (or **Jump**) facing the riser to land on the bleachers. **North arcade** walks behind the houses. Choose a resident or family member to follow.
+5. In **Town life**, convene or disperse the crowd. In **District generation**, select a wind rotor or the canal wheel and compare instantaneous kW with accumulated kWh. Change wind or flow in Setup to test a zero-input case. These simulated generators do not award extra game lots.
+6. Enter **The Meridian floor**. Each round, all eight delegations have an opportunity to argue, challenge, or yield. A substantive intervention needs an evidence basis and a numerical forecast. Once the hearing closes, choose orders, register compacts, reveal together and settle. For a quick tour use **Load example sheet → Confirm → Settle round** instead.
+7. Compare forecast to arrivals, or replay the same choices under another queue. Download the round evidence and use the [graduate design studio](FIELD-MANUAL.md#graduate-design-studio) for the next student-led iteration. Drafts and public minutes normally survive refresh in `sessionStorage`; closing the tab can discard them. No names, private notes or cross-device synchronization are needed.
 
 ### Hosting and optional AI
 

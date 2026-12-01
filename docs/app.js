@@ -9,17 +9,21 @@
   const actionOptions = option("","Choose…") + Object.entries(actions).map(([k,v]) => option(k,v)).join("");
   const lenses = ["Economic / GDP proxy","Financial / treasury","Human rights / access","Civic freedom","Democracy ↔ autocracy","Planetary boundary"];
   const key = "earth-titans:assembly:v1";
-  const city = openMeridian(), F = MeridianFloor;
-  let log = [], history = [], sittings = [], draft = E.blank(), inspected = 0, lane = 0, view = "district", comparing = false, saveAllowed = true, session = 0;
+  const config=MeridianSetup.read(),city=openMeridian(config),F=MeridianFloor;
+  $("admin-link").href=MeridianSetup.link("admin.html",config);
+  const newDraft=()=>({...E.blank(),rule:config.rule});
+  let opening={earth:config.earth,treasury:config.treasury};
+  const openingState=()=>({...E.fresh(),...opening});
+  let log = [], history = [], sittings = [], draft = newDraft(), inspected = 0, lane = 0, view = "district", comparing = false, saveAllowed = true, session = 0;
   let lastSuggestion = -1, adviceGeneration = 0;
-  const state = () => history.length ? history.at(-1).next : E.fresh();
-  const atStart = () => inspected ? history[inspected-1].next : E.fresh();
+  const state = () => history.length ? history.at(-1).next : openingState();
+  const atStart = () => inspected ? history[inspected-1].next : openingState();
   const report = () => history[inspected];
   const sheet = () => log[inspected] || draft;
   function notice(id,message) { $(id).textContent = message; $(id).hidden = !message; }
   function persist() {
     if (!saveAllowed) return;
-    try { sessionStorage.setItem(key,JSON.stringify({log,draft,inspected,sittings})); }
+    try { sessionStorage.setItem(key,JSON.stringify({log,draft,inspected,sittings,opening})); }
     catch (e) { notice("storage-note",`Tab recovery unavailable (${e.name}). Keep this page open or keep a paper record.`); }
   }
   function restore() {
@@ -30,7 +34,9 @@
     try {
       const saved = JSON.parse(raw);
       if (!Array.isArray(saved.log) || saved.log.length>cases.length) throw Error("invalid round log");
-      let s = E.fresh();
+      const start=saved.opening??{earth:18,treasury:8};
+      const verified=MeridianSetup.parse(new URLSearchParams({earth:start.earth,treasury:start.treasury}));
+      let s = {...E.fresh(),earth:verified.earth,treasury:verified.treasury};
       const replay = saved.log.map(entry => { const r = E.resolve(s,entry); s = r.next; return r; });
       E.check(saved.draft,true);
       const max = replay.length - (s.end ? 1 : 0);
@@ -38,6 +44,7 @@
       const minutes=saved.sittings??[];
       if(!Array.isArray(minutes)||minutes.length>cases.length)throw Error("invalid debate archive");
       for(const entries of minutes)if(entries!==null)F.check(entries);
+      opening={earth:verified.earth,treasury:verified.treasury};
       log=saved.log; history=replay; draft=saved.draft; inspected=saved.inspected; sittings=minutes;
     } catch (e) {
       saveAllowed=false;
@@ -133,10 +140,10 @@
   }
   function filedChoiceEvidence(){
     const r=report(),f=sheet(), alternate=E.resolve(atStart(),{...f,rule:f.rule==="open"?"executive":"open"});
-    const doc={edition:"Meridian seminar 02",round:inspected+1,motion:F.motions[inspected].motion,
-      opening:atStart(),case:cases[inspected],minutes:sittings[inspected]||[],filed:f,observed:r,
+    const doc={edition:"Meridian seminar 03",setup:{...config,...opening},round:inspected+1,motion:F.motions[inspected].motion,
+      opening:atStart(),case:cases[inspected],minutes:sittings[inspected]||[],filed:f,observed:r,streetObservation:city.observation(),
       otherQueue:{rule:f.rule==="open"?"executive":"open",report:alternate},
-      openingBulletinTrials:["counter","universal"].map(b=>MeridianStreets.trial(cases[inspected].demand,r.landed,r.next.end==="redline",b)),
+      openingBulletinTrials:["counter","universal"].map(b=>MeridianStreets.trial(cases[inspected].demand,r.landed,r.next.end==="redline",b,config)),
       interpretation:"Same opening stocks and orders; only priority changes. Invented teaching units, not evidence about real populations."};
     const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download=`meridian-round-${inspected+1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -179,11 +186,10 @@
   async function ask() {
     const generation=++adviceGeneration; $("ask").disabled=true;
     try {
-      const url=new URL($("proxy").value);
-      if ((url.protocol!=="https:" && !(url.protocol==="http:" && ["localhost","127.0.0.1","[::1]"].includes(url.hostname))) || url.username || url.password || url.search || url.hash || url.pathname!=="/") throw Error("Use a trusted HTTPS origin only (HTTP permitted on loopback), without credentials, path or query.");
+      const origin=MeridianSetup.proxyOrigin($("proxy").value);
       const prompt=`For a fictional classroom resource-allocation game: seat "${roles[Number($("advisor-seat").value)].name}", case "${cases[inspected].title}". Suggest one nonviolent opening offer and one question about fair access in two sentences. Do not speak as a real person or invent facts.`;
       $("ai-answer").textContent="Waiting for advisory text…";
-      const res=await fetch(url.origin+"/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({max_tokens:160,messages:[{role:"user",content:prompt}]}),credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(15000)});
+      const res=await fetch(origin+"/api/claude",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({max_tokens:160,messages:[{role:"user",content:prompt}]}),credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(15000)});
       if(!res.ok) throw Error(`Proxy returned HTTP ${res.status}.`);
       const reply=await res.json(), text=reply.content?.find(x=>x.type==="text" && typeof x.text==="string" && x.text.trim())?.text;
       if(!text) throw Error("Proxy returned no advisory text.");
@@ -192,7 +198,7 @@
     finally { if(generation===adviceGeneration) $("ask").disabled=false; }
   }
   $("lanes").innerHTML=lanes.map((l,i)=>`<button style="--cargo:${l.color}" data-lane="${i}"><i class="dot"></i>${l.short}</button>`).join("");
-  $("lens").innerHTML=lenses.map((v,i)=>option(i,v)).join(""); $("lens").value=2;
+  $("lens").innerHTML=lenses.map((v,i)=>option(i,v)).join(""); $("lens").value=config.lens;
   for(const id of ["sign-a","sign-b","advisor-seat"]) $(id).innerHTML=seatOptions;
   $("sign-b").value=1; $("sign-lane").innerHTML=cargoOptions;
   $("forecast-lane").innerHTML=cargoOptions;
@@ -229,14 +235,14 @@
   $("pacts").onclick=e=>{const el=e.target.closest("[data-remove]");if(el){draft.pacts.splice(Number(el.dataset.remove),1);persist();drawPacts();notice("action-note","Compact removed.");}};
   $("resolve").onclick=()=>{
     confirmAction("Settle all eight orders?","This files the simultaneous reveal. Gross overdraw is checked against Earth's redline before any repairs or points.",()=>{
-      const r=E.resolve(state(),draft); log.push(draft);history.push(r);draft=E.blank();inspect(inspected);
+      const r=E.resolve(state(),draft); log.push(draft);history.push(r);draft=newDraft();inspect(inspected);
       $("verdict").scrollIntoView({block:"center"}); $("verdict").focus({preventScroll:true});
     });
   };
   $("advance").onclick=()=>{inspect(inspected+1);$("board").scrollIntoView();};
   $("compare").onclick=()=>{comparing=!comparing; drawCouncil();};
   $("reset").onclick=()=>confirmAction("Start a new assembly?","Replace this tab's drafts, scores and settlement history. Other tabs and devices are not changed.",()=>{
-    log=[];history=[];sittings=[];session++;draft=E.blank();saveAllowed=true;notice("storage-note","");inspect(0);$("board").scrollIntoView();
+    log=[];history=[];sittings=[];session++;opening={earth:config.earth,treasury:config.treasury};draft=newDraft();saveAllowed=true;notice("storage-note","");inspect(0);$("board").scrollIntoView();
   });
   $("shuffle").onclick=shuffle; $("advisor-seat").onchange=()=>{invalidateAdvice();shuffle();}; $("ask").onclick=ask;
   const printFolds=[$("dossier-fold"),$("case-fold")]; let printState=[];
@@ -244,4 +250,6 @@
   window.addEventListener("afterprint",()=>printFolds.forEach((el,i)=>el.open=printState[i]));
   $("print").onclick=()=>window.print();
   restore();showGuide();render();
+  if(saveAllowed)try{$("proxy").value=sessionStorage.getItem(MeridianSetup.proxyKey)||"";}catch(e){notice("storage-note",`Could not load optional proxy origin (${e.name}). Enter it manually if needed.`);}
+  if(location.hash==="#new-assembly"){location.hash="board";$("reset").click();}
 })();

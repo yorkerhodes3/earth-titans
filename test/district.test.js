@@ -1,0 +1,62 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const D=require("../docs/district.js"), S=require("../docs/residents.js"), T=require("../docs/town.js"), Setup=require("../docs/setup.js");
+const world=(options={},halted=false)=>S.create([2,2,2,1],[1,2,2,0],halted,"partial",{...Setup.defaults,...options});
+const seconds=(w,n)=>{for(let i=0;i<Math.round(n*20);i++)S.step(w,.05);};
+
+test("head-on moves do not tunnel, and the same footprint protects the walking observer",()=>{
+  const player=D.walker({x:0,z:0},[]),npc={x:0,z:-1.6,r:.36,phase:0};
+  D.walk(player,1,0,0,.8,[npc,player]);
+  assert.ok(player.z>npc.z&&D.distance(player,npc)>=.72);
+  for(let i=0;i<26;i++){
+    D.steer(npc,{x:0,z:1},.12,[player,npc]);
+    assert.ok(D.distance(npc,player)>=.72-1e-7);
+  }
+});
+test("the first bleacher riser blocks walking but supports an assisted jump and a grounded landing",()=>{
+  const fixtures=D.stationary(),a=D.walker({x:2.9,z:-12.25},fixtures);a.angle=Math.PI/2;
+  D.walk(a,1,0,0,.4,fixtures);assert.ok(a.x<3.77);
+  D.jump(a);D.walk(a,0,0,0,0,fixtures);assert.equal(a.grounded,false);
+  D.walk(a,0,0,0,.15,fixtures);const vy=a.vy;D.jump(a);assert.equal(a.vy,vy);
+  D.walk(a,0,0,0,1.3,fixtures);assert.equal(a.grounded,true);assert.ok(a.y>=1.29);assert.equal(a.y,D.terrain(a.x,a.z));
+});
+test("crowds have physical space; households gather and disperse without consuming public lots",()=>{
+  const w=world(),start=w.groups[0].members;
+  assert.deepEqual(start.map(a=>a.job),["wife","husband","their child"]);
+  assert.equal(w.town.filter(a=>a.kind==="dog").length,3);
+  T.setEvent(w,"debate");let gathered=0;
+  for(let i=0;i<2000;i++){
+    S.step(w,.05);
+    if(i===1599)gathered=w.groups.filter(g=>g.gathered).length;
+    if(i%20===0)for(let k=0;k<w.bodies.length;k++)for(const b of w.bodies.slice(k+1)){
+      const a=w.bodies[k];assert.ok(D.distance(a,b)>=a.r+b.r-1e-6,`Overlap at ${i}: ${a.name} / ${b.name}`);
+    }
+  }
+  assert.ok(gathered>=Math.floor(w.groups.length/2));assert.equal(w.event,"none");
+  assert.ok(w.groups.every(g=>g.trip>0));
+  assert.ok(D.distance(start[0],start[2])<4);
+  assert.equal(w.people.filter(a=>a.received).length,20);
+});
+test("route seeds reproduce movement and change itineraries; crowd scale leaves the demand cohort alone",()=>{
+  const sample=seed=>{const w=world({seed,visitors:9});seconds(w,3);return w.town.map(a=>[a.x,a.z,w.groups[a.group].goal]);};
+  assert.deepEqual(sample(41),sample(41));assert.notDeepEqual(sample(41),sample(42));
+  const empty=world({visitors:0}),full=world({visitors:48});
+  assert.equal(empty.town.length,0);assert.equal(full.town.filter(a=>a.kind!=="dog").length,48);
+  assert.deepEqual(full.initial,empty.initial);assert.equal(full.people.length,empty.people.length);
+  const angled=D.path(29,0);assert.ok(angled.includes(28));assert.ok(D.walkable(-27.5,-27));assert.equal(D.walkable(-23,-27),false);
+});
+test("meters integrate electrical kW over model seconds, including after errands finish, but not after redline",()=>{
+  const w=world({visitors:0});seconds(w,150);
+  const wind=2*.5*1.225*Math.PI*1.8**2*7**3*.34*.85/1000,hydro=1000*9.81*.45*1.4*.60/1000;
+  assert.equal(w.finished,true);
+  assert.ok(Math.abs(w.power.windKWh-wind*150/3600)<1e-9);assert.ok(Math.abs(w.power.hydroKWh-hydro*150/3600)<1e-9);
+  const dry=world({wind:2,flow:0});seconds(dry,1);assert.equal(dry.power.windRate+dry.power.wheelRate+dry.power.windKWh+dry.power.hydroKWh,0);
+  const halted=world({},true);seconds(halted,1);assert.equal(halted.time+halted.power.windKW+halted.power.hydroKW,0);
+});
+test("shareable setups validate physical limits and reproduce all public inputs without proxy credentials",()=>{
+  const config={...Setup.defaults,visitors:0,seed:42,flow:.15,camera:"arcade",event:"shipment",earth:12};
+  assert.deepEqual(Setup.parse(new URL(Setup.link("index.html",config),"https://example.test/").searchParams),config);
+  for(const s of ["visitors=-1","flow=0.07","seed=Infinity","camera=unknown","earth=6"])assert.throws(()=>Setup.parse(new URLSearchParams(s)),/Invalid/);
+  assert.throws(()=>Setup.proxyOrigin("https://secret@example.test"),/credentials/);
+});

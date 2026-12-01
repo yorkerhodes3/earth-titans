@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Instructor setup · Earth Titans</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="meridian.css">
+  <script defer src="data.js"></script><script defer src="setup.js"></script><script defer src="admin.js"></script></head>
+<body><header class="mast"><div class="wrap mast-in"><a class="brand" id="back" href="index.html"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a><span class="edition">Instructor console</span></div></header>
+<main class="wrap setup"><p class="eyebrow">Meridian / instructor desk</p><h1>Set the room.</h1>
+<p>Configure a single-laptop game. These are local teaching controls, not an authenticated server. No login, installation or student names.</p>
+<p class="notice" id="setup-error" role="alert" hidden></p><noscript>Enable JavaScript to configure the assembly.</noscript>
+<form id="settings"><fieldset><legend>01 / Hearing conditions</legend><p>Eight delegations, four authored shocks, one order per seat. Opening balances apply to new assemblies only. The ecological loss floor stays at 6.</p><div class="setup-grid" id="hearing-settings"></div>
+<details class="fold"><summary>Fixed case deck &amp; delegations</summary><p id="setup-cases"></p><p id="setup-seats"></p></details></fieldset>
+<fieldset><legend>02 / Population &amp; public space</legend><p>Visitors are additional to the case's fixed service errands. They do not consume receipts. Each crowd call lasts 90 simulated seconds; households then resume their tours.</p><div class="setup-grid" id="street-settings"></div><button id="randomize" type="button" class="secondary">Randomize street routes</button></fieldset>
+<fieldset><legend>03 / Renewable works</legend><p>Compare a calm, dry quay with a windy, flowing one. The meters show modeled local electricity; neither source automatically creates a guaranteed power lot.</p><div class="setup-grid" id="energy-settings"></div></fieldset>
+<fieldset><legend>04 / Projection &amp; opening view</legend><div class="setup-grid" id="display-settings"></div>
+<p>The device's reduced-motion preference starts the clock paused. AI remains off unless a player explicitly asks the proxy in the notebook. Its origin is saved only for this browser tab, never in the setup link. No credentials.</p><label>Optional trusted AI proxy origin <input type="url" id="setup-proxy" autocomplete="off" placeholder="https://your-class-proxy.example"></label></fieldset>
+<div class="toolbar"><button class="primary" type="submit" value="resume">Apply &amp; return to game</button><button class="secondary" type="submit" value="new">Prepare a new assembly</button><button class="secondary" type="reset">Standard setup</button></div>
+<p>Apply keeps this tab's filed rounds and minutes; opening rule changes take effect on a fresh draft. Preparing a new assembly asks for confirmation on the game screen. The resulting URL reproduces the setup, not the class record.</p>
+</form></main></body></html>
