@@ -1,0 +1,33 @@
+name: Student design trial
+description: Propose a falsifiable change to the Meridian for the next seminar pilot.
+title: "Design trial: "
+body:
+  - type: markdown
+    attributes:
+      value: "Public submission is optional. Do not upload student names, unredacted minutes, private briefs or restricted sources. The same fields can be submitted offline."
+  - type: textarea
+    id: baseline
+    attributes:
+      label: Reproducible baseline
+      description: Edition or commit, case, starting state, eight choices, queue, metric and denominator. Which observed receipt did you independently verify?
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Mechanism, source and strongest objection
+      description: Who can act, under what authority, and who bears the cost? Cite a primary source with scope and date. Distinguish an empirical claim from a normative one.
+    validations:
+      required: true
+  - type: textarea
+    id: amendment
+    attributes:
+      label: One change and a matched trial
+      description: Specify the rule or parameter, what remains fixed, an adverse case, an invariant and a measurable result that would make you reject it.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Peer replication and instructor decision
+      description: Record the rival result, dissent, adopt/revise/decline decision and next pilot edition when available. Do not identify students.

@@ -8,32 +8,51 @@
   <title>Earth Titans · The Meridian Assembly</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="meridian.css">
   <script defer src="data.js"></script><script defer src="engine.js"></script>
+  <script defer src="residents.js"></script><script defer src="meridian-art.js"></script><script defer src="meridian-camera.js"></script><script defer src="meridian-live.js"></script><script defer src="floor.js"></script>
   <script defer src="board.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <a class="skip" href="#board">Skip to board</a>
 <header class="mast"><div class="wrap mast-in">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
-  <nav aria-label="Assembly"><a href="#board">Atlas</a><a href="#council">Council</a><a href="#guide">Field guide</a></nav>
-  <span class="edition">Teaching edition <b>01</b></span>
+  <nav aria-label="Assembly"><a href="#board">City</a><a href="#council">Debate</a><a href="#guide">Field guide</a></nav>
+  <span class="edition">Seminar edition <b>02</b></span>
 </div></header>
 <main class="wrap" id="top">
   <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Global affairs lab &nbsp;/&nbsp; Simulation 001</div>
     <h1>The Meridian Assembly<span>.</span></h1>
-    <p>Eight seats. Four supply lines. One planet that no one owns.</p></div>
+    <p>Debate on the Meridian. Follow the decision into the streets.</p></div>
     <div class="stamp"><strong>120</strong><span>MINUTE<br>FIELD SESSION</span></div>
   </div>
   <noscript>This interactive atlas needs JavaScript. The repository's field manual contains the rules for paper play.</noscript>
   <p class="notice" id="storage-note" role="alert" hidden></p>
   <section id="board" aria-labelledby="board-title">
-    <div class="section-head"><div class="kicker">01 &nbsp;/&nbsp; Systems atlas</div><label class="inline-label">Inspect round <select id="history"></select></label></div>
+    <div class="section-head"><div class="kicker">01 &nbsp;/&nbsp; City observatory</div><label class="inline-label">Inspect round <select id="history"></select></label></div>
     <div class="atlas-grid">
       <article class="instrument">
         <div class="instrument-head"><div><span class="technical" id="plate-id"></span><h2 id="board-title">Supply atlas</h2></div>
-          <div class="switch" aria-label="Board scale"><button id="earth-view" aria-pressed="true">Earth</button><button id="district-view" aria-pressed="false">District</button></div>
+          <div class="switch" aria-label="Board scale"><button id="earth-view" aria-pressed="false">Earth</button><button id="district-view" aria-pressed="true">Living district</button></div>
         </div>
-        <div id="map"></div>
+        <div id="map" hidden></div>
+        <div id="city">
+          <div class="city-stage">
+            <canvas id="city-canvas" tabindex="0" aria-label="Meridian Basin in 3D. Drag to turn, choose a resident to follow, or use street camera controls below."></canvas>
+            <span class="city-signal"><b id="city-status">LIVE</b> <span id="city-subtitle"></span></span>
+            <div class="city-caption"><span id="city-location">Meridian Basin · South Quay</span><time id="street-clock">00:00</time></div>
+            <span id="city-tag" hidden></span><p id="city-error" role="alert" hidden></p>
+          </div>
+          <div class="city-controls">
+            <label>Camera <select id="city-camera"><option value="promenade">Market promenade</option><option value="overlook">Harbour overlook</option><option value="forum">The Meridian floor</option><option value="bay">Receiving bay</option><option value="walk">Walk the streets</option><option value="follow">Follow resident</option></select></label>
+            <label>Run <select id="city-input"></select></label>
+            <div class="playback"><button id="city-pause">Pause</button><button id="city-step">+1 s</button><button id="city-replay">Replay</button><select id="city-speed" aria-label="Street clock speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></div>
+          </div>
+          <div id="walk-keys" hidden><span>Focus scene: WASD to walk, arrows to turn, or</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button></div>
+          <div class="street-evidence"><label>Resident lens <select id="resident"></select></label><div><b id="city-stats"></b><p id="resident-read"></p></div></div>
+          <p id="city-receipt"></p>
+          <details class="city-study"><summary>Street experiment · does information create access?</summary><label>Who sees opening stock? <select id="city-bulletin"><option value="partial">One in three</option><option value="counter">Only at the counter</option><option value="universal">Every resident</option></select></label> <button id="run-trial">Compare both extremes</button><p id="trial-output" aria-live="polite"></p></details>
+        </div>
         <div id="lanes" class="lane-strip" aria-label="Inspect cargo"></div>
         <div class="board-foot"><b id="route-name"></b><span id="route-read"></span></div>
         <p id="route-detail"></p>
@@ -41,7 +60,8 @@
       <aside class="brief"><div class="brief-top"><span class="kicker">Situation dispatch</span><strong id="case-number"></strong></div>
         <span class="case-tag" id="case-tag"></span><h2 id="case-title"></h2><p id="case-lead"></p>
         <div class="voice"><span class="kicker">District witness · fictional</span><p id="witness"></p></div>
-        <a class="jump" href="#council">Convene the council <span aria-hidden="true">↓</span></a>
+        <div class="voice"><span class="kicker">Motion before the floor</span><p id="case-motion"></p></div>
+        <a class="jump" href="#council" id="enter-floor">Enter the Meridian <span aria-hidden="true">↓</span></a>
       </aside>
     </div>
     <div class="integrity"><div><span class="kicker">Planetary integrity</span><strong id="integrity-value"></strong></div><div class="earth-track" aria-hidden="true"><i id="earth-fill"></i><b></b></div><span>Shared loss at <b>≤ 6</b></span></div>
@@ -50,10 +70,23 @@
     <div class="scroll"><table><caption class="sr">Cargo capacity and public deliveries for the inspected round</caption><thead><tr><th>Receiving bay</th><th>Available slots</th><th>Public target</th><th>Landed</th><th>New reserves</th><th>Unmet</th></tr></thead><tbody id="manifest"></tbody></table></div>
   </section>
   <section id="council" aria-labelledby="council-title">
-    <div class="section-head"><span class="kicker">02 &nbsp;/&nbsp; Council table</span><span class="chip" id="sheet-state"></span></div>
-    <div class="heading-row"><div><h2 id="council-title">Orders &amp; compacts.</h2><p class="intro">Bargain on paper. Reveal together. The clerk enters one order per seat.</p></div><a href="#guide">Read seat briefs ↓</a></div>
-    <div id="editing"><div class="toolbar"><label>Allocation rule <select id="rule"><option value="open">Open floor · dispatch first</option><option value="executive">Executive queue · reserves first</option></select></label>
-      <button id="sample" class="secondary">Load example sheet</button></div>
+    <div class="section-head"><span class="kicker">02 &nbsp;/&nbsp; Deliberative chamber</span><span class="chip" id="sheet-state"></span></div>
+    <div class="heading-row"><div><h2 id="council-title">The Meridian floor.</h2><p class="intro">Eight delegations. A claim is not an order. Test one before you reveal the other.</p></div><a href="#guide">Read seat briefs ↓</a></div>
+    <article class="debate">
+      <span class="kicker">Motion for deliberation</span><h3 id="motion"></h3><p id="rebuttal"></p><p id="falsifier"></p>
+      <div class="chamber-stage"><canvas id="chamber-canvas" aria-label="View across the benches to the current speaker on the Meridian"></canvas><div class="city-caption"><span id="chamber-speaker">The Meridian</span><small>PUBLIC FLOOR</small></div></div>
+      <div id="floor-input"><label>Delegation taking the floor <select id="speaker"></select></label> <button class="secondary" id="view-speaker">View speaker on the rostra ↑</button>
+        <p>Clerk: record a public précis, not names or private notes. Minutes stay in this tab and are included in a downloaded round. Each seat argues, challenges, or explicitly yields. Choose orders only after the floor closes; reveal them together.</p>
+        <div class="debate-fields"><label>Intervention <select id="speech-kind"><option value="argue">Argument</option><option value="challenge">Challenge</option><option value="yield">Yield the floor</option></select></label>
+          <label>Forecast public arrivals <select id="forecast-lane"></select></label><label>Lots (0–16) <input id="forecast" type="number" min="0" max="16" step="1" placeholder="0–16"></label>
+          <label class="long">Claim / counterclaim: who bears the cost? <textarea id="claim" rows="2" maxlength="360" placeholder="Name the mechanism, affected group and competing explanation."></textarea></label>
+          <label class="long">Evidence or explicit assumption <textarea id="basis" rows="2" maxlength="240" placeholder="Cite source, date and scope; or label an assumption and what would falsify it."></textarea></label></div>
+        <button id="file-speech" class="primary">Enter intervention</button>
+      </div>
+      <p id="floor-state" role="status"></p><ol id="minutes"></ol><p id="floor-error" role="alert" hidden></p>
+      <button id="sample" class="secondary">Load example sheet</button>
+    </article>
+    <div id="editing"><h3>Reveal the choices</h3><p>The floor is closed. Enter one order from each delegation, then settle all eight together.</p><div class="toolbar"><label>Allocation rule <select id="rule"><option value="open">Open floor · dispatch first</option><option value="executive">Executive queue · reserves first</option></select></label></div>
       <div id="orders" class="order-grid"></div>
       <details class="fold"><summary>Register a two-seat compact <span id="pact-count"></span></summary>
         <p>Both seats must agree aloud to Dispatch one lot of the same cargo each, due this round. No priority in the queue. One compact per seat.</p>
@@ -65,6 +98,7 @@
     <div id="settled" hidden><div id="verdict" class="result" aria-live="polite" tabindex="-1"></div>
       <div class="scroll"><table><caption>Settlement receipts · influence is provisional until the planet survives</caption><thead><tr><th>Seat</th><th>Filed order</th><th>Result</th><th>Mandate</th><th>Round / total pts</th></tr></thead><tbody id="receipts"></tbody></table></div>
       <p id="contracts-read"></p><div class="toolbar"><button id="advance" class="primary">Open next briefing →</button><button id="compare" class="secondary" aria-pressed="false">Compare other queue</button></div><p id="comparison" class="idea" hidden></p>
+      <button id="export-round" class="secondary">Download round evidence (JSON)</button> <a class="secondary" href="#board" id="observe-settled">Observe these choices in the city ↑</a>
     </div>
     <p class="notice" id="action-note" role="status" hidden></p>
     <details class="fold advisor"><summary>Negotiator's notebook <span>Offline prompts / optional AI</span></summary>
@@ -83,6 +117,7 @@
     <details class="fold"><summary>Run the 120-minute session &amp; score it</summary><div id="rulebook"></div></details>
     <details class="fold" id="dossier-fold"><summary>Seat dossiers <span>8 printable briefs · keep off the projector</span></summary><div id="dossiers"></div></details>
     <details class="fold" id="case-fold"><summary>Instructor's case envelopes <span>Contains future shocks</span></summary><div id="envelopes"></div></details>
+    <details class="fold"><summary>Design studio · challenge the model</summary><p>Bring one primary source, one rival explanation, and one mechanism the engine cannot represent. Use the same eight choices to compare queues. Export the round evidence; distinguish a forecast miss from a bad rule. Propose one change with an invariant, an adverse test, and a way the class could reject it. Do not equate four animated errands to a real population.</p><a href="https://github.com/yorkerhodes3/earth-titans/issues/new?template=design-trial.yml">Propose a student design trial ↗</a> · <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/FIELD-MANUAL.md#graduate-design-studio">Seminar rubric &amp; revision cycle ↗</a></details>
     <div class="closing"><p><a href="https://github.com/yorkerhodes3/earth-titans/blob/main/FIELD-MANUAL.md">Research &amp; field manual ↗</a> · <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/CONCEPT-IDEA.md">Concept &amp; review gate ↗</a></p><button id="reset" class="secondary">New assembly</button></div>
   </section>
 </main>

@@ -28,37 +28,8 @@ const AtlasBoard = (() => {
     }
     return s + `<circle cx="${end[0]}" cy="${end[1]}" r="12" stroke="#e1f3a5" fill="none"/><circle cx="432" cy="169" r="5" fill="#e1f3a5"/><path d="m440 178 31 39h30" fill="none" stroke="#e1f3a5"/>`+text(506,222,"MERIDIAN BASIN","#e1f3a5",13);
   }
-  function building(x,y,w,d,h,fill) {
-    const z = .43;
-    return `<g stroke="#86a699" stroke-width="1"><path d="M${x} ${y} l${w} ${w*z} v${-h} l${-w} ${-w*z}Z" fill="${fill}"/><path d="M${x+w} ${y+w*z} l${d} ${-d*z} v${-h} l${-d} ${d*z}Z" fill="#294a41"/><path d="M${x} ${y-h} l${w} ${w*z} ${d} ${-d*z} ${-w} ${-w*z}Z" fill="#517062"/></g>`;
-  }
-  function district(active, arrived) {
-    let s = `<path d="M68 183 452 28 735 147 350 304Z" fill="#24443a" stroke="#698373"/><path d="m66 190 285 120 387-154" stroke="#7ab5ad" stroke-width="2" fill="none"/>
-      <g fill="none" stroke="#647d6e" stroke-width="6"><path d="m145 184 342-139M241 225 342-139M165 149l279 116M295 94l280 117"/></g>
-      <path d="m88 213 155 66m-141-70 23 10m140 75 39 15" stroke="#4e827e" stroke-width="2"/>`;
-    const sites = [[247,144],[418,99],[389,205],[560,159]];
-    sites.forEach(([x,y],i) => {
-      const c = lanes[i].color;
-      s += `<path d="M${x-54} ${y+7}l75 32 76-32-75-32Z" fill="${i===active?"#45644e":"#2d4d40"}" stroke="${c}" stroke-dasharray="${i===active?"none":"3 3"}"/>`;
-      if (i===0 || i===2) {
-        for (const dx of [-16,13,39]) {
-          const cy=y-Math.abs(dx)/5, h=i===0?18:32;
-          s += `<path d="M${x+dx-10} ${cy-h}v${h}a10 4 0 0 0 20 0v${-h}" fill="#3c6358" stroke="#99b7a5"/><ellipse cx="${x+dx}" cy="${cy-h}" rx="10" ry="4" fill="${c}"/>`;
-        }
-      } else {
-        s += building(x-28,y,45,28,21,"#3d6055")+building(x+13,y+8,26,22,i===1?38:14,"#3d6055");
-        if(i===1) s+=`<path d="m${x-5} ${y-17} 8-29 5 28m-15-16h18" fill="none" stroke="${c}" stroke-width="2"/>`;
-      }
-      const n = arrived ? arrived[i] : null;
-      const path = `M90 184 Q${x-65} ${y+55} ${x} ${y+19}`;
-      if(n>0) s+=packet(path,c,0);
-      s += text(x+13,y+51,`${lanes[i].short.toUpperCase()} / ${n===null?"PENDING":n+" IN"}`,c,12,"middle");
-    });
-    return s;
-  }
-  function render(view,active,report) {
-    const isEarth = view==="earth";
-    return `<svg viewBox="0 0 800 315" role="img" aria-label="${isEarth?"Four resource routes into Meridian Basin":"Four receiving facilities in Meridian Basin"}; ${lanes[active].name} selected. Exact quantities in cargo table.">${grid}${isEarth?earth(active,report?.routed):district(active,report?.landed)}${text(23,30,isEarth?"PLATE A / ROUTE NETWORK":"PLATE B / DISTRICT INTAKE","#91ac9c",10)}${text(773,290,"SCHEMATIC / NOT TO SCALE","#91ac9c",10,"end")}</svg>`;
+  function render(active,report) {
+    return `<svg viewBox="0 0 800 315" role="img" aria-label="Four resource routes into Meridian Basin; ${lanes[active].name} selected. Exact quantities in cargo table.">${grid}${earth(active,report?.routed)}${text(23,30,"PLATE A / ROUTE NETWORK","#91ac9c",10)}${text(773,290,"SCHEMATIC / NOT TO SCALE","#91ac9c",10,"end")}</svg>`;
   }
   return {render};
 })();

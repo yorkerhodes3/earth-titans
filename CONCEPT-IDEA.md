@@ -26,7 +26,11 @@ The board is not territory to take. It is four routes into one fictional **Merid
 
 **The stakes.** Four known shocks; eight seats; one order per seat per round. Compete on mandates, not elimination. Gross overdraw taking Earth integrity to **6 or less** ends the game for everyone, before restoration or scores. Above the floor is *survival*, not proof of justice: unmet needs and exclusion remain in the record. A seat can win while publicly defending an uncomfortable result. Nobody scores for victimizing a population.
 
-**What reviewers can try now:** [play the visual prototype](https://yorkerhodes3.github.io/earth-titans/) or open [its local entry point](docs/index.html). Try the sample sheet, change just the queue rule, inspect a lens, settle, then compare the four receiving bays. The [field manual](FIELD-MANUAL.md) gives the runnable rules, research, cases and teaching plan. All eight complete negotiating dossiers and four case briefs are available under **Field guide** in the demo, including a print layout.
+**The Meridian is the floor.** The owner reviewed the first diagram-led exhibit and found it too slight for a graduate seminar. Edition 02 starts on a market street facing a colonnaded public hearing. The rostra and facing benches recall the political theater of the late Roman Republic; neither the institutions nor the fictional city's geography purport to reconstruct Caesar's Rome. The analogy invites a difficult question: who has a seat, who can hear, and whose walk home never enters the minutes? On the floor, eight modern delegations advance or challenge a claim with a source or explicit assumption and forecast a public receipt, or yield. **Only after the hearing do the players choose.** The class can see who filed which choice, compare forecast to receipt, then follow a kitchen runner whose claim was or was not filled.
+
+**The city is an argument you can interrogate.** Inspired by [Ethan Mollick's walkable Alexandria](https://github.com/emollick/alexandria-mouseion) and the [CoLab synthetic-agent city](https://github.com/Ethical-Tech-CoLab/3d-agentic-evacuation-simulation), original walking figures have an errand, a pace, information, a route, a queue and an outcome. No generative model gets to invent a delivery. Try the **street experiment**: can a bulletin reduce wasted journeys without producing water? Then try the rival intervention: hold eight orders fixed but change the queue. These are different mechanisms, not two color schemes.
+
+**What reviewers can try now:** [play the prototype](https://yorkerhodes3.github.io/earth-titans/) or open [the offline entry point](docs/index.html). Compare the two explicitly labeled rehearsals. Enter the hearing or load an example, settle, then observe the **filed** choices. Download the round record for a replication or challenge. The [field manual and graduate design studio](FIELD-MANUAL.md#graduate-design-studio) give the sources, timings, rubric and student-to-next-cohort revision loop. All eight dossiers and four cases are printable.
 
 ## 5. What success looks like (targets, not results)
 
@@ -44,7 +48,7 @@ No conquest, operational conflict simulation, country rankings, predictive GDP, 
 ## 7. Constraints and realities
 
 - **Time:** 12 min setup + 4 × 20 min rounds + 20 min debrief + 8 min contingency = 120. Stop bargaining on the bell, record passes, never take minutes from the debrief.
-- **Cost and skills:** one modern browser; no package install, build, keys or paid service to play. Native SVG/HTML and bundled case data. A second device is not required.
+- **Cost and skills:** one modern browser; no package install, build, keys or paid service to play. Original WebGL geometry with a Canvas 2D perspective fallback, SVG Earth map, HTML receipts and bundled case data. A second device is not required.
 - **Privacy and care:** paper faces down for private notes. A shared screen is public, not a private caucus. Use role names, not student names. Anyone may swap seats or critique the model instead of acting a part. Fictional briefs are not claims about the private intentions of real people.
 - **Optional paths:** the advisor can consult an instructor-operated Ethical AI Proxy, by explicit request only. No chat transcript, private brief, credentials or student text in the request. Optional future **DTSF**: one convenor, eight enrolled seat tokens, private brief per seat, simultaneous lock/reveal, server-authoritative ledger, role-filtered replay. No server API or interoperability is claimed by this prototype.
 
@@ -63,6 +67,7 @@ No conquest, operational conflict simulation, country rankings, predictive GDP, 
 - Do stockpiling points create a real temptation without making the outcome feel preordained? Run identical orders under both queue rules.
 - Does the executive seat expose concentrated authority without inviting caricature? Ask its player **and** the least-heard player separately.
 - Is a public board plus paper briefs sufficient, or is confidential DTSF enrollment worth its overhead? What retention rules would the course require?
+- Does seeing a named resident create unwarranted confidence in fictional parameters? Require the next cohort to reproduce a result, identify a rival explanation and change one assumption before presenting a policy recommendation.
 
 ## 10. Assumptions
 

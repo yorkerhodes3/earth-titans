@@ -8,8 +8,9 @@ An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatc
 
 1. Use the Pages link, or download the repository, extract it, and double-click [docs/index.html](docs/index.html). Keep the adjacent files together. No server, npm, fonts, map tiles, API keys or accounts are required.
 2. In **Field guide**, print the eight dossiers before projecting the board. Assign one seat per person. Use **Run the session** for the schedule and scoring.
-3. For a three-minute tour, **Load example sheet → Confirm → Settle round**. At the Council, compare the other queue: the same orders change who gets grain. Inspect **Earth / District** and **Economic / Human rights** without changing the ledger. Open the next briefing to continue, or **New assembly** to start a class.
-4. For class play, agree on the queue, record consenting compacts, reveal paper orders together and enter all eight. Earlier settlements remain available in **Inspect round**. A tab normally survives a refresh using `sessionStorage`; do not rely on file-origin storage or keep private notes on a projected computer. Closing the tab can discard the game. No cross-device synchronization.
+3. Start in the **living port**: watch the market, choose the harbour or forum camera, walk the streets or follow a kitchen runner. Compare the public-first and reserves-first **rehearsals**. These never file orders. **Street experiment** lets you change public access to stock information while holding the receipt fixed.
+4. Enter **The Meridian floor**. Each round, all eight delegations have an opportunity to argue, challenge, or yield. A substantive intervention needs an evidence basis and a numerical forecast. Once the hearing closes, choose orders, register compacts, reveal together and settle. For a quick tour use **Load example sheet → Confirm → Settle round** instead.
+5. Compare the recorded forecast to actual arrivals; walk the same city under the alternate queue. Download round evidence and use the [graduate design studio](FIELD-MANUAL.md#graduate-design-studio) for the next student-led iteration. Drafts and public minutes normally survive refresh in `sessionStorage`; closing the tab can discard them. No names, private notes or cross-device synchronization are needed.
 
 ### Hosting and optional AI
 

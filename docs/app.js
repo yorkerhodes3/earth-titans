@@ -9,7 +9,8 @@
   const actionOptions = option("","Choose…") + Object.entries(actions).map(([k,v]) => option(k,v)).join("");
   const lenses = ["Economic / GDP proxy","Financial / treasury","Human rights / access","Civic freedom","Democracy ↔ autocracy","Planetary boundary"];
   const key = "earth-titans:assembly:v1";
-  let log = [], history = [], draft = E.blank(), inspected = 0, lane = 0, view = "earth", comparing = false, saveAllowed = true;
+  const city = openMeridian(), F = MeridianFloor;
+  let log = [], history = [], sittings = [], draft = E.blank(), inspected = 0, lane = 0, view = "district", comparing = false, saveAllowed = true, session = 0;
   let lastSuggestion = -1, adviceGeneration = 0;
   const state = () => history.length ? history.at(-1).next : E.fresh();
   const atStart = () => inspected ? history[inspected-1].next : E.fresh();
@@ -18,7 +19,7 @@
   function notice(id,message) { $(id).textContent = message; $(id).hidden = !message; }
   function persist() {
     if (!saveAllowed) return;
-    try { sessionStorage.setItem(key,JSON.stringify({log,draft,inspected})); }
+    try { sessionStorage.setItem(key,JSON.stringify({log,draft,inspected,sittings})); }
     catch (e) { notice("storage-note",`Tab recovery unavailable (${e.name}). Keep this page open or keep a paper record.`); }
   }
   function restore() {
@@ -34,14 +35,17 @@
       E.check(saved.draft,true);
       const max = replay.length - (s.end ? 1 : 0);
       if (!Number.isInteger(saved.inspected) || saved.inspected<0 || saved.inspected>max) throw Error("invalid round selection");
-      log=saved.log; history=replay; draft=saved.draft; inspected=saved.inspected;
+      const minutes=saved.sittings??[];
+      if(!Array.isArray(minutes)||minutes.length>cases.length)throw Error("invalid debate archive");
+      for(const entries of minutes)if(entries!==null)F.check(entries);
+      log=saved.log; history=replay; draft=saved.draft; inspected=saved.inspected; sittings=minutes;
     } catch (e) {
       saveAllowed=false;
       notice("storage-note",`Could not restore this tab (${e.message}). Original recovery data is untouched. Use New assembly to replace it.`);
     }
   }
   function showGuide() {
-    $("rulebook").innerHTML = `<p><b>Class clock:</b> 12 minutes for setup; four rounds of 20 minutes (2 brief, 7 caucus, 4 plenary, 3 reveal and enter, 4 review); 20 for debrief and 8 buffer. At the bell, record missing orders as Pass. No fifth round.</p>
+    $("rulebook").innerHTML = `<p><b>Class clock:</b> 12 minutes for setup; four rounds of 20 minutes (2 brief, 3 caucus, 8 floor and queue decision, 3 choose and reveal, 4 review); 20 for debrief and 8 buffer. Give each seat 45 seconds for a prepared précis. At the bell, record missing orders as Pass. No fifth round.</p>
       <p><b>Round:</b> Read the dispatch. Negotiate on paper. By table vote choose open floor (dispatch first, objections heard) or delegate an executive queue (reserve first, no appeals); ties stay open. Record consenting pairs. Reveal eight paper orders together. Inside each priority group the queue starts at seat 1, 2, 3 or 4 respectively by round, then wraps.</p>
       <ul><li><b>Dispatch:</b> release 1 own reserve if held in this lane, else compete for 1 available lot. Earn 1 point per delivery.</li><li><b>Reserve:</b> store 1 available lot; +2 points and +1 treasury only if filled. Stocks carry over.</li><li><b>Restore:</b> no delivery. +1 point, +1 capacity in this lane next round only, +1 Earth (max 18), −1 treasury.</li><li><b>Overdraw:</b> 2 emergency deliveries outside the queue, +2 points, −1 treasury, −3 Earth. Test all draw costs <em>before</em> any restoration: Earth ≤6 ends play; no one wins and nothing settles.</li><li><b>Pass:</b> no supply or points. Unused ordinary slots expire. Debt is permitted, not spendable cargo.</li></ul>
       <p><b>Contracts and mandates:</b> If both signers Dispatch and land their named lot, each earns +1; if not, neither does. Meeting your seat's printed mandate earns +2 each round. Only if the planet survives four rounds does the highest total win; ties are shared. Public targets are not a victory override: question a winner who left people unserved.</p>
@@ -52,10 +56,14 @@
   }
   function drawMap() {
     const r = report(), available = r?.available || cases[inspected].supply.map((n,l) => n+atStart().carry[l]);
-    $("map").innerHTML = AtlasBoard.render(view,lane,r);
+    $("map").hidden=view!=="earth";$("city").hidden=view==="earth";city.show(view!=="earth");
+    if(view==="earth")$("map").innerHTML=AtlasBoard.render(lane,r);
+    const example=E.sample(), other={...(r?sheet():example),rule:(r?sheet().rule:example.rule)==="open"?"executive":"open"};
+    city.set({index:inspected,session,actual:r,alternate:r&&E.resolve(atStart(),other),
+      exampleOpen:!r&&E.resolve(atStart(),example),exampleReserve:!r&&E.resolve(atStart(),other)});
     $("earth-view").setAttribute("aria-pressed",view==="earth"); $("district-view").setAttribute("aria-pressed",view==="district");
     $("plate-id").textContent = `Meridian / ${view==="earth"?"orbital scale":"intake scale"} / R0${inspected+1}`;
-    $("board-title").textContent = view==="earth"?"Earth supply atlas":"Meridian receiving district";
+    $("board-title").textContent = view==="earth"?"Earth supply atlas":"The living port";
     Array.from($("lanes").children).forEach((el,i) => el.setAttribute("aria-pressed",lane===i));
     $("route-name").textContent = `${lanes[lane].origin} → ${lanes[lane].destination}`;
     $("route-read").textContent = `${countOf(available[lane],"slot")} · ${r?`${r.landed[lane]} landed (${r.routed[lane]} via route)`:"awaiting orders"}`;
@@ -76,7 +84,8 @@
   }
   function drawCouncil() {
     const r=report(), f=sheet(), next=state();
-    $("editing").hidden=!!r; $("settled").hidden=!r;
+    const closed=drawFloor(r);
+    $("editing").hidden=!!r||!closed; $("settled").hidden=!r;
     $("sheet-state").textContent = `R0${inspected+1} / ${r?"archived":"open sheet"}`;
     if (!r) {
       $("rule").value=draft.rule;
@@ -98,6 +107,39 @@
       const other=E.resolve(atStart(),{...f,rule:f.rule==="open"?"executive":"open"});
       $("comparison").textContent=`Other queue, same eight orders (not saved): ${lanes.map((l,i)=>`${l.short} ${r.landed[i]} → ${other.landed[i]} landed`).join("; ")}. Kept compacts ${r.compacts.filter(p=>p.kept).length} → ${other.compacts.filter(p=>p.kept).length}.`;
     }
+  }
+  function drawFloor(r) {
+    const entries=sittings[inspected]||[], closed=F.sealed(entries), m=F.motions[inspected];
+    $("case-motion").textContent=m.motion;$("motion").textContent=m.motion;
+    $("rebuttal").textContent=`Objection: ${m.against}`;$("falsifier").textContent=`Evidentiary test: ${m.test}`;
+    $("minutes").replaceChildren();
+    for(const e of entries){
+      const li=document.createElement("li"), note=document.createElement("small");
+      li.textContent=`${roles[e.seat].name} · ${e.kind==="yield"?"Yielded the floor":`${e.kind==="challenge"?"Challenge":"Argument"}: ${e.claim}`}`;
+      if(e.kind!=="yield"){
+        note.textContent=`Basis: ${e.basis} | Forecast ${e.forecast} public ${lanes[e.lane].short.toLowerCase()} lots${r?` · observed ${r.landed[e.lane]}${r.next.end==="redline"?" (settlement halted)":""}`:""}.`;
+        li.append(note);
+      }
+      $("minutes").append(li);
+    }
+    $("floor-state").textContent=r&&!entries.length?"Earlier edition: no floor minutes recorded.":closed?"Floor closed · 8/8 delegations heard or yielded.":`${entries.length}/8 delegations heard or yielded.`;
+    $("floor-input").hidden=!!r||closed;$("sample").hidden=!!r;
+    const eligible=roles.map((p,i)=>entries.some(e=>e.seat===i)?"":option(i,p.name)).join("");
+    const old=$("speaker").value;
+    $("speaker").innerHTML=eligible;
+    if(old && Array.from($("speaker").options).some(o=>o.value===old))$("speaker").value=old;
+    city.floor(r||closed?-1:+$("speaker").value,false);
+    return closed;
+  }
+  function filedChoiceEvidence(){
+    const r=report(),f=sheet(), alternate=E.resolve(atStart(),{...f,rule:f.rule==="open"?"executive":"open"});
+    const doc={edition:"Meridian seminar 02",round:inspected+1,motion:F.motions[inspected].motion,
+      opening:atStart(),case:cases[inspected],minutes:sittings[inspected]||[],filed:f,observed:r,
+      otherQueue:{rule:f.rule==="open"?"executive":"open",report:alternate},
+      openingBulletinTrials:["counter","universal"].map(b=>MeridianStreets.trial(cases[inspected].demand,r.landed,r.next.end==="redline",b)),
+      interpretation:"Same opening stocks and orders; only priority changes. Invented teaching units, not evidence about real populations."};
+    const url=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}));
+    const a=document.createElement("a");a.href=url;a.download=`meridian-round-${inspected+1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
   function drawPacts() {
     $("pact-count").textContent=`${draft.pacts.length} / 4`;
@@ -121,7 +163,9 @@
   function invalidateAdvice() {
     adviceGeneration++; $("ai-answer").textContent=""; $("ask").disabled=false; $("suggestion").textContent=""; lastSuggestion=-1;
   }
-  function inspect(i) { inspected=i; comparing=false; invalidateAdvice(); notice("action-note",""); persist(); render(); }
+  function clearSpeech(){for(const id of ["claim","basis","forecast"])$(id).value="";$("speech-kind").value="argue";speechFields();notice("floor-error","");}
+  function speechFields(){for(const id of ["claim","basis","forecast-lane","forecast"])$(id).disabled=$("speech-kind").value==="yield";}
+  function inspect(i) { inspected=i; comparing=false; clearSpeech(); invalidateAdvice(); notice("action-note",""); persist(); render(); }
   function confirmAction(title,message,act) {
     const dialog=$("confirm"); dialog.returnValue=""; $("confirm-title").textContent=title; $("confirm-text").textContent=message;
     dialog.addEventListener("close",()=>{if(dialog.returnValue==="yes") act();},{once:true}); dialog.showModal();
@@ -151,14 +195,30 @@
   $("lens").innerHTML=lenses.map((v,i)=>option(i,v)).join(""); $("lens").value=2;
   for(const id of ["sign-a","sign-b","advisor-seat"]) $(id).innerHTML=seatOptions;
   $("sign-b").value=1; $("sign-lane").innerHTML=cargoOptions;
+  $("forecast-lane").innerHTML=cargoOptions;
+  $("speech-kind").onchange=speechFields;
+  $("speaker").onchange=()=>{clearSpeech();city.floor(+$("speaker").value,false);};
+  $("file-speech").onclick=()=>{
+    const seat=+$("speaker").value, kind=$("speech-kind").value;
+    const e=kind==="yield"?{seat,kind}:{seat,kind,claim:$("claim").value.trim(),basis:$("basis").value.trim(),
+      lane:+$("forecast-lane").value,forecast:$("forecast").valueAsNumber};
+    try{sittings[inspected]=F.file(sittings[inspected]||[],e);}
+    catch(err){notice("floor-error",err.message);return;}
+    clearSpeech();persist();drawCouncil();
+  };
+  const seeFloor=()=>{view="district";drawMap();city.floor(F.sealed(sittings[inspected]||[])||report()?-1:+$("speaker").value,true);};
+  $("enter-floor").onclick=seeFloor;
+  $("view-speaker").onclick=()=>{seeFloor();$("board").scrollIntoView();};
+  $("export-round").onclick=filedChoiceEvidence;
+  $("observe-settled").onclick=()=>{view="district";drawMap();$("city-camera").value="follow";$("city-camera").dispatchEvent(new Event("change"));};
   $("earth-view").onclick=()=>{view="earth";drawMap();}; $("district-view").onclick=()=>{view="district";drawMap();};
-  $("lanes").onclick=e=>{const el=e.target.closest("[data-lane]");if(el){lane=Number(el.dataset.lane);drawMap();}};
+  $("lanes").onclick=e=>{const el=e.target.closest("[data-lane]");if(el){lane=Number(el.dataset.lane);drawMap();if(view==="district")city.bay(lane);}};
   $("history").onchange=e=>inspect(Number(e.target.value)); $("lens").onchange=drawLens;
   $("rule").onchange=e=>{draft.rule=e.target.value; persist();drawLens();};
   $("orders").onchange=e=>{const {seat,field}=e.target.dataset; draft.orders[seat][field]=field==="lane"?Number(e.target.value):e.target.value; persist();readiness();};
   $("sample").onclick=()=>{
-    const load=()=>{draft=E.sample();persist();render();notice("action-note","Example loaded. Change any order or queue rule before settling.");};
-    confirmAction("Load the teaching example?","Replace this round's draft orders and compacts with a water-shortage exercise. Earlier settlements won't change.",load);
+    const load=()=>{draft=E.sample();sittings[inspected]=F.example(inspected);clearSpeech();persist();render();notice("action-note","Example minutes and choices loaded. Change any order or queue rule before settling.");};
+    confirmAction("Load the teaching example?","Replace this round's public interventions, draft orders and compacts with an illustrative hearing. Earlier settlements won't change.",load);
   };
   $("sign").onclick=()=>{
     const pact={a:Number($("sign-a").value),b:Number($("sign-b").value),lane:Number($("sign-lane").value)};
@@ -176,7 +236,7 @@
   $("advance").onclick=()=>{inspect(inspected+1);$("board").scrollIntoView();};
   $("compare").onclick=()=>{comparing=!comparing; drawCouncil();};
   $("reset").onclick=()=>confirmAction("Start a new assembly?","Replace this tab's drafts, scores and settlement history. Other tabs and devices are not changed.",()=>{
-    log=[];history=[];draft=E.blank();saveAllowed=true;notice("storage-note","");inspect(0);$("board").scrollIntoView();
+    log=[];history=[];sittings=[];session++;draft=E.blank();saveAllowed=true;notice("storage-note","");inspect(0);$("board").scrollIntoView();
   });
   $("shuffle").onclick=shuffle; $("advisor-seat").onchange=()=>{invalidateAdvice();shuffle();}; $("ask").onclick=ask;
   const printFolds=[$("dossier-fold"),$("case-fold")]; let printState=[];
