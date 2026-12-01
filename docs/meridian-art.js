@@ -66,7 +66,7 @@ const MeridianArt = (() => {
     m.box(x,h+.23,z,w+.38,.25,d+.38,marble);
     if(style===0)roof(m,x,h+.48,z,w+.6,d+.6,1.38,tile);
     else {m.box(x,h+.48,z,w+.33,.27,d+.33,c);m.box(x+w*.16,h+.74,z-.6,w*.34,1.4,d*.4,c);}
-    if(style===2)for(let i=0;i<6;i++)m.face([[x-w/2+i*w/6,h*.68,f],[x-w/2+(i+1)*w/6,h*.68,f],[x-w/2+(i+1)*w/6,h*.68-.48,f+1.6],[x-w/2+i*w/6,h*.68-.48,f+1.6]],i%2?marble:teal);
+    if(style===2)m.cloth.push({type:"awning",x:x-w/2,y:h*.68,z:f,width:w,depth:1.6,drop:.48,stripes:6,color:teal,hem:.12,tied:false});
   }
   function cypress(m,x,z,h=5) {
     m.ring(x,0,z,.21,1.6,.15,wood,6);m.ring(x,1,z,.35,h*.31,1.0,"#56836c",7);m.ring(x,1+h*.31,z,1,h*.68,.03,"#4c7962",7);
@@ -92,6 +92,12 @@ const MeridianArt = (() => {
     }
   }
   const forum={x:0,z:-13};
+  function hangStandard(m,x,y,z,dx,dz,height,color,motif,inset){
+    m.beam([x,y,z],[x+dx,y,z+dz],.047,"#aa8551");
+    m.beam([x,y-.35,z],[x+dx*.44,y,z+dz*.44],.03,wood);
+    m.cloth.push({type:"banner",x:x+dx*inset,y:y-.035,z:z+dz*inset,
+      dx:dx*(.97-inset),dz:dz*(.97-inset),height,color,motif});
+  }
   function buildForum(m) {
     const {x,z}=forum;
     for(let i=0;i<3;i++)m.box(x,i*.23,z,24-i*.84,.23,11-i*.8, i===1?trim:marble);
@@ -100,7 +106,10 @@ const MeridianArt = (() => {
     for(let i=0;i<8;i++){
       const xx=-10.3+i*2.94;
       column(m,xx,.69,z-3.85,5.5,.34);
-      m.box(xx,2.75,z-4.1,.9,2.7,.1,banners[i]);m.box(xx,2.85,z-4.03,.86,.12,.04,"#dfc879");
+      const direction=i<4?-1:1, flank=i===0||i===7, zz=z+(flank?2.35:-3.85);
+      hangStandard(m,xx+direction*.28,5.55,zz,direction*1.93,.36,2.40,
+        ["#286567","#904b38","#874652","#435b81","#79522e","#655077","#43694d","#355d75"][i],
+        ["sun","plain","grain","drop","sun","plain","drop","grain"][i],.15);
     }
     for(const xx of [-10.3,10.3])for(const zz of [z-.75,z+2.35])column(m,xx,.69,zz,5.5,.34);
     m.box(0,6.17,z-3.85,22.35,.67,1.23,marble);m.box(0,6.84,z-3.85,22.65,.18,1.45,tile);
@@ -113,15 +122,13 @@ const MeridianArt = (() => {
       m.box(s*(4.4+i*1.35),1.17+i*.34,z+.38,1.26,.12,5.45,marble);
     }
   }
-  function stall(m,x,z,c) {
+  function stall(m,x,z,c,motif) {
     const y=2.5;
     for(const xx of [-1.6,1.6])for(const zz of [-1,1])m.box(x+xx,0,z+zz,.12,y,.12,wood);
-    for(let i=0;i<8;i++) {
-      const a=x-2+i*.5,b=a+.5,col=i%2?marble:c;
-      m.face([[a,y,z-1.42],[b,y,z-1.42],[b,y+.62,z],[a,y+.62,z]],col,.86);
-      m.face([[a,y+.62,z],[b,y+.62,z],[b,y,z+1.42],[a,y,z+1.42]],col);
-      m.box((a+b)/2,y-.25,z+1.42,.5,.25,.07,col);
-    }
+    for(const dir of [-1,1])m.cloth.push({type:"awning",x:x-2,y:y+.62,z,width:4,depth:dir*1.42,drop:.62,stripes:8,color:c,hem:dir>0?.25:0,tied:true});
+    const side=x<0?1:-1,post=x+side*1.6;
+    m.beam([post,y,z+1],[post,y+.87,z+1],.065,wood);
+    hangStandard(m,post,y+.82,z+1,side*1.62,.29,1.35,c,motif,.30);
     m.box(x,0,z+.46,3.15,.85,1.02,wood);
     for(let i=-1;i<2;i++){
       m.ring(x+i,.85,z+.44,.34,.26,.42,"#b58b57",10);
@@ -130,6 +137,7 @@ const MeridianArt = (() => {
   }
   function staticWorld() {
     const m=new Mesh();
+    m.cloth=[];
     m.box(0,-2.5,0,650,.65,650,"#65afb1");
     for(let i=0;i<42;i++){
       const t=i*TAU/42,r=111+(i*19%26);
@@ -165,7 +173,7 @@ const MeridianArt = (() => {
     m.box(-22.5,4.12,-3.3,12.4,.42,1.08,marble);
     for(let i=0;i<3;i++)for(let j=0;j<2;j++){const x=21+i*2.1,z=-2+j*2.5;m.box(x,0,z,.23,1.85,.22,wood);m.face([[x-1,2.15,z-1],[x+1,2.15,z-1],[x+1,1.52,z+1],[x-1,1.52,z+1]],"#3d7083");}
     for(const x of [-11,-7,-3.5]){m.ring(x,0,14,1.6,4.35,1.6,"#d7ad71",12);m.ring(x,4.35,14,1.83,1.15,0,tile,12);}
-    for(const [x,z,c] of [[-5,4,"#be6555"],[4,4,teal],[-7,18,"#ba844f"],[8,18,"#a66a60"]])stall(m,x,z,c);
+    for(const [x,z,c,motif] of [[-5,4,"#a94e3d","grain"],[4,4,teal,"drop"],[-7,18,"#9d6439","sun"],[8,18,"#975557","grain"]])stall(m,x,z,c,motif);
     for(let i=0;i<9;i++){let x=19+i%3*3.1,z=12+Math.floor(i/3)*2.1;m.box(x,0,z,2.9,1.48,1.9,[teal,"#c78056","#ae5d48"][i%3]);if(i%2)m.box(x,1.5,z,2.9,1.4,1.9,"#bbb292");}
     for(const x of [25,28])m.beam([x,0,19],[26.5,8,19],.22,"#ce9851");
     m.beam([26.5,8,19],[26.5,10,28],.2,"#d5a656");m.beam([26.5,6.5,19],[26.5,10,28],.09,wood);
@@ -181,14 +189,15 @@ const MeridianArt = (() => {
       m.box(x,0,z,2.7,.32,1.28,trim);m.box(x,.32,z,2.35,.13,1.06,stone);m.ring(x,.45,z,.49,.5,.56,"#8ba071",8);
     }
     for(const [x,z] of [[-17,8],[14,9],[6,-8]]){
-      m.beam([x,0,z],[x,4.8,z],.065,wood);m.face([[x,4.8,z],[x+.93,4.6,z+.23],[x+.80,3.3,z+.34],[x,3.55,z]],"#b15d49");
+      m.beam([x,0,z],[x,4.8,z],.065,wood);
+      hangStandard(m,x,4.76,z,1.12,.24,1.46,"#a95341","plain",.08);
     }
     // A cloth line and hanging pennants frame the market street at pedestrian height.
     for(const z of [1.8,11.3]) {
       m.beam([-4.9,4.2,z],[0,3.8,z],.024,wood);m.beam([0,3.8,z],[5,4.25,z],.024,wood);
       for(let i=0;i<12;i++){
-        const x=-4.5+i*.77,y=3.82+Math.abs(x)*.082;
-        m.face([[x,y,z],[x+.48,y+.025,z],[x+.26,y-.54,z+.16]],banners[i%8]);
+        const x=-4.5+i*.77,rope=u=>3.8+(u<0?-u*.4/4.9:u*.45/5);
+        m.cloth.push({type:"pennant",x,y:rope(x),z,rise:rope(x+.48)-rope(x),color:banners[i%8]});
       }
     }
     for(let i=0;i<6;i++)m.box(-28+i*2.3,-1.55,32,.32,1.56,.36,wood);
@@ -197,6 +206,8 @@ const MeridianArt = (() => {
     m.ring(-34,.2,30,1.5,5.8,1.03,marble,12);m.ring(-34,6,30,1.14,1.25,1.14,tile,12);
     m.ring(-34,7.25,30,1.04,1.65,.87,marble);m.ring(-34,8.9,30,1.28,.25,1.28,wood);
     m.ring(-34,9.15,30,.8,1,.8,"#d0ac68",8);m.ring(-34,10.15,30,1.2,.9,0,teal,8);
+    // Include the still canopy silhouettes in the baked shade, not in the visible rigid mesh.
+    m.rigidLength=m.v.length;MeridianCloth.draw(m,m.cloth.filter(f=>f.type==="awning"),0,0);
     return m;
   }
   function person(m,x,y,z,id,heading,phase,moving,coat,carrying=false,orator=false,lane=-1,kind="man") {
@@ -267,14 +278,19 @@ const MeridianArt = (() => {
       m.box(35.15+(i%4)*.50,-.50,z,.23,.012,.51,"#98cecb");
     }
   }
-  function dynamicWorld(w, speaker) {
+  function dynamicWorld(w,speaker,cloth,clothTime=w.time) {
     const m=new Mesh(), t=w.time;
+    MeridianCloth.draw(m,cloth,clothTime,w.config.wind);
     for(const a of [...w.people,...w.town]) {
       if(a.kind==="dog"){dog(m,a);continue;}
       person(m,a.x,MeridianDistrict.terrain(a.x,a.z),a.z,a.id,a.heading,a.phase,a.moving,banners[(a.id*5)%8],a.received,false,a.lane??-1,a.kind);
     }
     for(const g of w.groups)for(const a of g.members)if(a.kind==="dog"){
-      const p=g.members[0];if(MeridianDistrict.distance(a,p)<3)m.beam([p.x+.12,MeridianDistrict.terrain(p.x,p.z)+.9,p.z],[a.x,MeridianDistrict.terrain(a.x,a.z)+.5,a.z],.015,wood);
+      const p=g.members[0],nearSide=Math.sign((a.x-p.x)*Math.cos(p.heading)-(a.z-p.z)*Math.sin(p.heading))||1;
+      const hand=[p.x+nearSide*.25*Math.cos(p.heading),MeridianDistrict.terrain(p.x,p.z)+.84,p.z-nearSide*.25*Math.sin(p.heading)];
+      const collar=[a.x+.20*Math.sin(a.heading),MeridianDistrict.terrain(a.x,a.z)+.51,a.z+.20*Math.cos(a.heading)];
+      const slack=hand.map((v,i)=>(v+collar[i])*.5-(i===1?.12:0));
+      m.beam(hand,slack,.015,wood);m.beam(slack,collar,.015,wood);
     }
     MeridianDistrict.vendors.forEach(([x,z],i)=>person(m,x,.05,z,i+11,.13*Math.sin(t*.49+i),0,false,banners[i],false,true,-1,i%2?"man":"woman"));
     for(let i=0;i<8;i++){

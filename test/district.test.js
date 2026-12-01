@@ -1,6 +1,7 @@
 "use strict";
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
+const Cloth=require("../docs/meridian-cloth.js");
 const D=require("../docs/district.js"), S=require("../docs/residents.js"), T=require("../docs/town.js"), Setup=require("../docs/setup.js");
 const world=(options={},halted=false)=>S.create([2,2,2,1],[1,2,2,0],halted,"partial",{...Setup.defaults,...options});
 const seconds=(w,n)=>{for(let i=0;i<Math.round(n*20);i++)S.step(w,.05);};
@@ -45,6 +46,36 @@ test("route seeds reproduce movement and change itineraries; crowd scale leaves 
   assert.equal(empty.town.length,0);assert.equal(full.town.filter(a=>a.kind!=="dog").length,48);
   assert.deepEqual(full.initial,empty.initial);assert.equal(full.people.length,empty.people.length);
   const angled=D.path(29,0);assert.ok(angled.includes(28));assert.ok(D.walkable(-27.5,-27));assert.equal(D.walkable(-23,-27),false);
+});
+test("walking dogs usually lead or walk abreast of their handler, within leash reach",()=>{
+  const w=world(),pairs=w.groups.map(g=>[g.members[0],g.members.find(a=>a.kind==="dog")]).filter(([,dog])=>dog);
+  let samples=0,forward=0,close=0;
+  for(let i=0;i<650;i++){
+    S.step(w,.05);
+    if(i<40||i%4)continue;
+    for(const [owner,dog] of pairs)if(owner.moving){
+      const dx=dog.x-owner.x,dz=dog.z-owner.z;
+      samples++;if(dx*Math.sin(owner.heading)+dz*Math.cos(owner.heading)>=-.15)forward++;
+      if(Math.hypot(dx,dz)<=2.5)close++;
+    }
+  }
+  assert.ok(samples>100);assert.ok(forward/samples>.85);assert.ok(close/samples>.95);
+});
+test("wind bends free cloth without detaching flags, pennants or awnings from their mounts",()=>{
+  const pieces=[
+    {type:"banner",x:0,y:4,z:0,dx:1.6,dz:.3,height:2,color:"#345678",motif:"grain"},
+    {type:"pennant",x:0,y:4,z:0,rise:0,color:"#345678"},
+    {type:"awning",x:0,y:4,z:0,width:4,depth:1.4,drop:.5,stripes:8,color:"#345678",hem:.25,tied:false}
+  ];
+  for(const piece of pieces){
+    const sample=(t,wind)=>{const v=[];Cloth.draw({face(points){v.push(...points);}},[piece],t,wind);return v;};
+    assert.deepEqual(sample(0,0),sample(1,0));
+    const start=sample(0,7),later=sample(1,7);
+    const displacement=start.map(([x,y,z],i)=>Math.hypot(x-later[i][0],y-later[i][1],z-later[i][2]));
+    assert.ok(start.some((p,i)=>p[1]===4&&displacement[i]===0));
+    assert.ok(start.every((p,i)=>p[1]!==4||displacement[i]===0));
+    assert.ok(Math.max(...displacement)>.015&&Math.max(...displacement)<.35);
+  }
 });
 test("meters integrate electrical kW over model seconds, including after errands finish, but not after redline",()=>{
   const w=world({visitors:0});seconds(w,150);

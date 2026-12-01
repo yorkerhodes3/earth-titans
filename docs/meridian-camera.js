@@ -98,14 +98,14 @@ const MeridianCamera = (() => {
       gl.viewport(0,0,width,height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform3fv(u.eye,cam.eye);gl.uniform3fv(u.right,cam.r);gl.uniform3fv(u.up,cam.u);gl.uniform3fv(u.forward,cam.f);
       gl.uniform2f(u.scale,1.92*height/width,1.92);gl.uniform1f(u.clock,t%4096);
-      draw(stat,mesh.v.length);gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dynamic.v),gl.DYNAMIC_DRAW);
+      draw(stat,mesh.rigidLength);gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(dynamic.v),gl.DYNAMIC_DRAW);
       draw(dyn,dynamic.v.length);
     };
   }
   // Canvas-only laptops keep a navigable 3D scene, not a blank WebGL rectangle.
   function software(ctx,mesh) {
-    function faces(v,cam,w,h,list) {
-      for(let i=0;i<v.length;i+=18) {
+    function faces(v,cam,w,h,list,limit=v.length) {
+      for(let i=0;i<limit;i+=18) {
         const tri=[],pts=[];
         for(let j=0;j<18;j+=6){
           const d=[v[i+j]-cam.eye[0],v[i+j+1]-cam.eye[1],v[i+j+2]-cam.eye[2]];
@@ -129,7 +129,7 @@ const MeridianCamera = (() => {
     let last="",back=[];
     return (cam,dyn,t,w,h)=>{
       const k=[...cam.eye,...cam.f,w,h].join(",");
-      if(k!==last){back=[];faces(mesh.v,cam,w,h,back);last=k;}
+      if(k!==last){back=[];faces(mesh.v,cam,w,h,back,mesh.rigidLength);last=k;}
       const list=back.slice();faces(dyn.v,cam,w,h,list);list.sort((a,b)=>b.z-a.z);
       ctx.clearRect(0,0,w,h);
       for(const {pts,c} of list){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();}

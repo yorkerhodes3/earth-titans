@@ -30,6 +30,7 @@ const MeridianTown=(()=>{
         const p=D.nodes[start];D.spawn(a,{x:p.x+(w.random()-.5)*1.5,z:p.z+(w.random()-.5)*1.5},w.bodies);
         g.members.push(a);w.town.push(a);w.bodies.push(a);if(kind!=="dog")humans++;
       }
+      g.guide=g.members.find(a=>a.kind==="dog")||g.members[0];
     }
     setEvent(w,w.config.event);
   }
@@ -45,7 +46,7 @@ const MeridianTown=(()=>{
     w.event=event;w.eventEnd=event==="none"?0:w.time+90;
     w.groups.forEach((g,i)=>{
       // Rejoin a nearby street junction before turning toward a new destination.
-      if(g.route.length&&D.distance(g.members[0],D.nodes[g.route[0]])<D.distance(g.members[0],D.nodes[g.node]))g.node=g.route[0];
+      if(g.route.length&&D.distance(g.guide,D.nodes[g.route[0]])<D.distance(g.guide,D.nodes[g.node]))g.node=g.route[0];
       if(event==="none"){itinerary(w,g);return;}
       const e=events[event], row=Math.floor(i/8),col=i%8;
       g.goal=e.node;g.route=[g.node,...D.path(g.node,e.node)];g.wait=0;g.label=e.label;g.gathered=false;
@@ -58,7 +59,7 @@ const MeridianTown=(()=>{
   function step(w,dt){
     if(w.event!=="none"&&w.time>=w.eventEnd)setEvent(w,"none");
     for(const g of w.groups){
-      const leader=g.members[0];
+      const leader=g.guide,dogWalk=leader.kind==="dog";
       if(D.distance(leader,g.spot)<(w.event==="none"?4:8)){g.route=[];g.node=g.goal;}
       const n=g.route[0], p=n===undefined?g.spot:D.nodes[n];
       const dispersed=g.members.some(a=>D.distance(a,leader)>2.35);
@@ -68,15 +69,16 @@ const MeridianTown=(()=>{
         if(D.distance(leader,p)<(n!==undefined?1.6:1.1)){
           if(n!==undefined){g.node=n;g.route.shift();}
           else{g.gathered=true;g.wait=2.5+w.random()*4;leader.heading=w.event==="none"?leader.heading:Math.atan2(events[w.event].x-leader.x,events[w.event].z-leader.z);}
-        }else leader.moving=!!D.steer(leader,p,dt*pace,w.bodies);
+        }else if(!dogWalk||D.distance(leader,g.members[0])<1.85)leader.moving=!!D.steer(leader,p,dt*pace,w.bodies);
       }else if(w.event==="none"&&(g.wait-=dt)<=0)itinerary(w,g);
-      g.members.slice(1).forEach((a,i)=>{
-        const s=Math.sin(leader.heading),c=Math.cos(leader.heading),side=(i%2?-.88:.88),trail=a.kind==="dog"?1.05:.56;
+      for(const a of g.members){
+        if(a===leader)continue;
+        const s=Math.sin(leader.heading),c=Math.cos(leader.heading),side=dogWalk?.63:(a.index%2?.88:-.88),trail=dogWalk?.85:.56;
         let target={x:leader.x+side*c-trail*s,z:leader.z-side*s-trail*c};
         if(!D.walkable(target.x,target.z)||D.distance(a,leader)>2.5)target=leader;
         a.moving=D.distance(a,target)>.48&&!!D.steer(a,target,dt*2.7,w.bodies);
         if(!a.moving)a.heading=leader.heading;
-      });
+      }
     }
   }
   return {events,populate,setEvent,step};
