@@ -22,20 +22,52 @@ test("landing above a roof or an occupied street chooses nearby open pavement, n
   bodies.push(w);const next=D.landAt(w.x,w.z,bodies);
   assert.ok(D.distance(next,w)>=next.r+w.r);assert.ok(D.distance(next,w)<2);
 });
-test("two-finger gestures do not select a resident on lift, and one remaining finger rebases cleanly",t=>{
+function touchRig(t,handlers){
   const oldRaf=global.requestAnimationFrame,oldCancel=global.cancelAnimationFrame;
   global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};
   t.after(()=>{if(oldRaf)global.requestAnimationFrame=oldRaf;else delete global.requestAnimationFrame;
     if(oldCancel)global.cancelAnimationFrame=oldCancel;else delete global.cancelAnimationFrame;});
   const canvas=Object.assign(new EventTarget(),{focus(){},setPointerCapture(){},getBoundingClientRect:()=>({left:0,top:0})});
+  const cancel=N.touchSurface(canvas,handlers);
+  const finger=(type,id,x)=>canvas.dispatchEvent(Object.assign(new Event(type),{pointerType:"touch",pointerId:id,clientX:x,clientY:45}));
+  return {finger,cancel};
+}
+test("two-finger gestures do not select a resident on lift, and one remaining finger rebases cleanly",t=>{
   const singles=[],pairs=[],taps=[];
-  const cancel=N.touchSurface(canvas,{one:(x,y)=>singles.push([x,y]),two:(a,b,factor)=>pairs.push([b.x-a.x,factor]),tap:p=>taps.push(p),double:p=>taps.push(p)});
-  function finger(type,id,x){canvas.dispatchEvent(Object.assign(new Event(type),{pointerType:"touch",pointerId:id,clientX:x,clientY:45}));}
+  const {finger,cancel}=touchRig(t,{one:(x,y)=>singles.push([x,y]),two:(a,b,factor)=>pairs.push([b.x-a.x,factor]),tap:p=>taps.push(p),double:p=>taps.push(p)});
   finger("pointerdown",1,100);finger("pointerdown",2,140);finger("pointermove",1,90);finger("pointermove",2,170);
   finger("pointerup",2,170);finger("lostpointercapture",2,170);finger("pointermove",1,92);finger("pointerup",1,92);
   assert.deepEqual(pairs,[[10,2]]);assert.deepEqual(singles,[[2,0]]);assert.deepEqual(taps,[]);cancel();
   const cfg=setup.parse(new URLSearchParams("camera=dollhouse&touchDrag=pan&streetDrag=steer&doubleTap=off&sensitivity=1.5"));
   assert.deepEqual(setup.parse(new URL(setup.link("index.html",cfg),"https://example.test/").searchParams),cfg);
+});
+test("a stationary street hold steers from its own origin, returns to neutral, and releases without a tap",t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  const drive=[],other=[];
+  const {finger,cancel}=touchRig(t,{canHold:()=>true,hold:(p,dx)=>drive.push(p?[p.x,N.holdTurn(dx,1)]:null),
+    one:()=>other.push("look"),two:()=>other.push("two"),tap:()=>other.push("tap"),double:()=>other.push("double")});
+  finger("pointerdown",1,990);finger("pointermove",1,993);t.mock.timers.tick(339);assert.deepEqual(drive,[]);
+  t.mock.timers.tick(1);finger("pointermove",1,1090);finger("pointermove",1,991);finger("pointermove",1,890);
+  finger("pointerup",1,890);t.mock.timers.tick(1000);
+  assert.deepEqual(drive,[[990,0],[990,1],[990,0],[990,-1],null]);assert.deepEqual(other,[]);cancel();
+});
+test("swipes and interrupted holds cannot start or leave automatic travel running",t=>{
+  t.mock.timers.enable({apis:["setTimeout"]});
+  let active=false,starts=0,looks=0;
+  const {finger,cancel}=touchRig(t,{canHold:()=>true,hold:p=>{active=!!p;if(p)starts++;},
+    one:()=>looks++,two:()=>{},tap:()=>{},double:()=>{}});
+  finger("pointerdown",1,50);t.mock.timers.tick(90);finger("pointermove",1,80);t.mock.timers.tick(1000);
+  assert.equal(looks,1);assert.equal(starts,0);finger("pointerup",1,80);
+  finger("pointerdown",1,50);finger("pointerdown",2,110);finger("pointerup",2,110);t.mock.timers.tick(1000);
+  assert.equal(starts,0);finger("pointerup",1,50);
+  for(const interrupt of ["pointercancel","lostpointercapture","reset","second finger"]){
+    finger("pointerdown",1,50);t.mock.timers.tick(350);assert.ok(active);
+    if(interrupt==="reset")cancel();
+    else if(interrupt==="second finger"){finger("pointerdown",2,110);finger("pointerup",2,110);}
+    else finger(interrupt,1,50);
+    assert.ok(!active);t.mock.timers.tick(700);assert.ok(!active);finger("pointerup",1,50);
+  }
+  assert.equal(starts,4);cancel();
 });
 test("demo narration follows both the inspected case and the seat holding the floor, never a closed seat",()=>{
   const compute=speech.address(0,0),food=speech.address(0,6),harvest=speech.address(2,6);

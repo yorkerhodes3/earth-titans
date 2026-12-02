@@ -12,6 +12,8 @@ function openMeridian(config) {
   let streetTilt=-.06,cancelTouches=()=>{},atHome=false,arrival=null;
   let frame=0,last=null,remainder=0,painted=-1,lastText=-1,dirty=true,cam,drag=null,bay=0;
   let settings=null, streetReport, peopleOnScreen=[], cast=[], keys=new Set(), advancing=false;
+  let touchTurn=null,cruising=false;
+  const ring=$("walk-ring"),cruiseButton=$("walk-cruise");
   let stageTime=0,gallery,galleryVisible=false,galleryPainted=-1,social,reaction=config.reaction,lastMix=-1;
   const sound=MeridianSound.sceneSound();
   const chamberCamera=cameras.basis([3.5,2.95,-3.9],[0,2.0,-13.1]);
@@ -104,8 +106,14 @@ function openMeridian(config) {
     const dt=last===null?0:Math.min(.2,(now-last)/1000);last=now;
     const live=!paused&&!w.closed;
     if(live)stageTime+=dt;
-    const pointerWalk=advancing&&performance.now()-drag.started>130;
-    if(cityOn&&(keys.size||advancing||(walker&&!walker.grounded)))move(Number(pointerWalk||keys.has("w")||keys.has("arrowup"))-Number(keys.has("s")||keys.has("arrowdown")),Number(keys.has("d"))-Number(keys.has("a")),Number(keys.has("arrowright"))-Number(keys.has("arrowleft")),dt);
+    const pointerWalk=advancing&&now-drag.started>130;
+    const travelling=touchTurn!==null||cruising;
+    const navigating=keys.size||advancing||travelling||(walker&&!walker.grounded);
+    if(cityOn&&navigating){
+      const forward=pointerWalk||keys.has("w")||keys.has("arrowup")?1:(travelling ? .42 : 0);
+      move(forward-Number(keys.has("s")||keys.has("arrowdown")),Number(keys.has("d"))-Number(keys.has("a")),
+        (touchTurn??0)+Number(keys.has("arrowright"))-Number(keys.has("arrowleft")),dt);
+    }
     if(cityOn&&!paused&&!w.closed){
       remainder+=dt*speed;
       while(remainder>=fixed){streets.step(w,fixed);remainder-=fixed;}
@@ -123,14 +131,24 @@ function openMeridian(config) {
       lastMix=now;
     }
     if(cityOn&&now-lastText>240){updateReadout();lastText=now;}
-    if((cityOn&&(live||dirty||keys.size||advancing||(walker&&!walker.grounded)))||(galleryVisible&&gallery&&live))frame=requestAnimationFrame(tick);
+    if((cityOn&&(live||dirty||navigating))||(galleryVisible&&gallery&&live))frame=requestAnimationFrame(tick);
     else updateReadout();
   }
   function wake() {
     dirty=true;
     if(w&&!document.hidden&&((active&&visible&&renderer)||galleryVisible)&&!frame){last=null;frame=requestAnimationFrame(tick);}
   }
-  function release(){advancing=false;drag=null;keys.clear();cancelTouches();}
+  function setCruise(on){
+    cruising=on;cruiseButton.setAttribute("aria-pressed",on);cruiseButton.textContent=on?"Stop cruise":"Start cruise";
+  }
+  function holdWalk(origin,dx){
+    if(!origin){touchTurn=null;ring.hidden=true;return;}
+    touchTurn=N.holdTurn(dx,config.sensitivity);
+    ring.style.left=`${origin.x}px`;ring.style.top=`${origin.y}px`;
+    ring.style.setProperty("--steer",`${touchTurn*15}px`);ring.hidden=false;wake();
+  }
+  function releaseContact(){advancing=false;drag=null;keys.clear();cancelTouches();}
+  function release(){releaseContact();if(cruising)setCruise(false);}
   function stop(){cancelAnimationFrame(frame);frame=0;last=null;release();sound.quiet();silenceAddress(true);}
   function visibilityChanged(){
     if(!active||!visible)release();
@@ -167,7 +185,7 @@ function openMeridian(config) {
     range=foot?3.5:N.clamp((eye[1]-1)/Math.max(.055,-f[1]),4,260);
     target=N.fitTarget(foot?[walker.x,1,walker.z]:eye.map((v,i)=>v+range*f[i]));
     arrival=foot?{x:walker.x,y:walker.y,z:walker.z}:null;
-    if(walker){w.bodies=w.bodies.filter(b=>b!==walker);walker=null;}
+    if(walker){if(touchTurn!==null)cancelTouches();if(cruising)setCruise(false);w.bodies=w.bodies.filter(b=>b!==walker);walker=null;}
     mode="dollhouse";$("city-camera").value=mode;$("walk-keys").hidden=true;
   }
   function land(p,location){
@@ -205,7 +223,7 @@ function openMeridian(config) {
   function touchDrag(dx,dy,p,two){
     const k=config.sensitivity;
     if(mode==="walk"){
-      const walking=(config.streetDrag==="steer")!==two;
+      const walking=!cruising&&((config.streetDrag==="steer")!==two);
       if(walking){
         if(two){const len=Math.hypot(dx,dy);if(len)move(-dy/len,-dx/len,0,Math.min(.5,len*k*.0055));}
         else{walker.angle+=dx*.007*k;if(dy)move(-Math.sign(dy),0,0,Math.min(.5,Math.abs(dy)*k*.0055));}
@@ -216,6 +234,7 @@ function openMeridian(config) {
   }
   function reset(){
     if(!settings)return;
+    release();
     const {index,actual,alternate,exampleOpen,exampleReserve}=settings, choice=$("city-input").value;
     const r=choice==="actual"?actual:choice==="alternate"?alternate:choice==="example-reserve"?exampleReserve:exampleOpen;
     streetReport=r;
@@ -257,6 +276,7 @@ function openMeridian(config) {
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibilityChanged();}).observe(canvas);
   new ResizeObserver(()=>{if(mode==="dollhouse"&&atHome&&canvas.clientWidth)homeSky();wake();}).observe(canvas);
   document.addEventListener("visibilitychange",visibilityChanged);
+  window.addEventListener("blur",release);
   window.addEventListener("pagehide",stop);window.addEventListener("pageshow",visibilityChanged);
   motion.addEventListener("change",()=>{if(motion.matches){paused=true;sound.quiet();silenceAddress();updateReadout();wake();}});
   for(const [id,key] of [["city-camera","camera"],["crowd-call","event"],["crowd-reaction","reaction"]])for(const [v,label] of Object.entries(MeridianSetup.fields[key].options))$(id).add(new Option(label,v));
@@ -317,7 +337,13 @@ function openMeridian(config) {
   };
   $("zoom-in").onclick=()=>zoom(1.7);$("zoom-out").onclick=()=>zoom(1/1.7);
   if(mode==="dollhouse")homeSky();
-  $("gesture-guide").textContent=`Sky: ${config.touchDrag==="orbit"?"drag to orbit, two fingers to pan":"drag to pan, two fingers to orbit"}. Pinch for scale; twist to turn. Street: ${config.streetDrag==="look"?"drag to look, slide two fingers to walk":"drag up to walk and sideways to steer; two fingers look"}.${config.doubleTap==="off"?"":config.doubleTap==="land"?" Double-tap to land.":" Double-tap to zoom."} Mouse: wheel zoom, Shift-drag pan. Keyboard: Home, arrows, +/−.`;
+  const streetHint=config.streetDrag==="hold"?"Swipe to look. Hold for the ring to walk; slide left or right to steer. Center to go straight; lift to stop.":
+    config.streetDrag==="look"?"Drag to look; slide two fingers to walk.":"Drag up to walk and sideways to steer; two fingers look.";
+  $("gesture-guide").textContent=`Sky: ${config.touchDrag==="orbit"?"drag to orbit, two fingers to pan":"drag to pan, two fingers to orbit"}. Pinch for scale; twist to turn.${config.doubleTap==="off"?"":config.doubleTap==="land"?" Double-tap to land.":" Double-tap to zoom."} Street: ${streetHint}`;
+  $("walk-instructions").textContent="Walk controls · face a riser and tap Jump to climb.";
+  cruiseButton.hidden=config.cruise!=="on";
+  cruiseButton.onclick=()=>{if(mode==="walk"&&config.cruise==="on"){releaseContact();setCruise(!cruising);wake();}};
+  $("scene-view").addEventListener("focusout",e=>{if(cruising&&e.relatedTarget!==canvas&&e.relatedTarget!==cruiseButton)release();});
   N.fullView($("scene-view"),$("scene-full"),$("scene-dialog"),$("fullscreen-note"),()=>{release();wake();});
   $("city-camera").value=config.camera;$("walk-keys").hidden=mode!=="walk";
   $("city-speed").value=config.speed;$("city-bulletin").value=config.bulletin;
@@ -343,23 +369,27 @@ function openMeridian(config) {
     if(["+","=","-","home"].includes(k)){e.preventDefault();if(k==="home")selectMode("dollhouse");else zoom(k==="-"?1/1.35:1.35);return;}
     if(mode!=="walk"&&k.startsWith("arrow")){e.preventDefault();pan(({arrowleft:40,arrowright:-40})[k]||0,({arrowup:40,arrowdown:-40})[k]||0);return;}
     if(mode==="walk"&&[" ","w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){e.preventDefault();if(k===" "){if(!e.repeat)D.jump(walker);}else keys.add(k);wake();}};
-  canvas.onkeyup=e=>keys.delete(e.key.toLowerCase());canvas.onblur=release;
+  canvas.onkeyup=e=>keys.delete(e.key.toLowerCase());
+  canvas.onblur=e=>{if(e.relatedTarget===cruiseButton)releaseContact();else release();};
   const local=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
   function tap(p){
     if(mode==="walk"){move(1,0,0,.18);wake();return;}
     let closest=-1,d=15;peopleOnScreen.forEach((v,i)=>{if(v&&Math.hypot(p.x-v.x,p.y-v.y)<d){d=Math.hypot(p.x-v.x,p.y-v.y);closest=i;}});
     if(closest>=0){profile=closest;$("resident").value=profile;selectMode("follow");}
   }
-  cancelTouches=N.touchSurface(canvas,{one:(dx,dy,p)=>touchDrag(dx,dy,p,false),two:(a,b,factor,twist)=>{
+  cancelTouches=N.touchSurface(canvas,{canHold:()=>mode==="walk"&&config.streetDrag==="hold"&&!cruising,hold:holdWalk,
+    one:(dx,dy,p)=>touchDrag(dx,dy,p,false),two:(a,b,factor,twist)=>{
     if(Math.abs(b.x-a.x)+Math.abs(b.y-a.y)>.1)touchDrag(b.x-a.x,b.y-a.y,b,true);
     if(Math.abs(factor-1)>.0001)zoom(factor**config.sensitivity,b);
     if(twist){if(mode==="walk")walker.angle-=twist;else{freeOrbit();angle-=twist;}wake();}
-  },tap,double:p=>{if(config.doubleTap==="land"&&mode!=="walk")land(p);else if(config.doubleTap==="zoom")zoom(2,p);}});
+  },tap:p=>{if(mode!=="walk"||(!cruising&&config.streetDrag!=="hold"))tap(p);},
+    double:p=>{if(config.doubleTap==="land"&&mode!=="walk")land(p);else if(config.doubleTap==="zoom")zoom(2,p);}});
   canvas.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-N.clamp(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1),-360,360)*.0028),local(e));},{passive:false});
   canvas.onpointerdown=e=>{if(e.pointerType==="touch"||e.button!==0)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,started:performance.now()};advancing=mode==="walk"&&!e.shiftKey;wake();};
   canvas.onpointermove=e=>{if(e.pointerType==="touch"||!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     if(e.shiftKey){advancing=false;pan(dx,dy,local(e));}else if(mode==="walk")walker.angle+=dx*.008;else if(mode==="dollhouse")orbit(dx,dy);else{angle-=dx*.008;pitch=Math.max(.2,Math.min(1.05,pitch+dy*.005));}wake();};
-  canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerType!=="touch")release();};
+  canvas.onpointercancel=release;
+  canvas.onlostpointercapture=e=>{if(e.pointerType!=="touch")release();};
   canvas.onpointerup=e=>{
     if(e.pointerType==="touch")return;
     if(drag&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5){

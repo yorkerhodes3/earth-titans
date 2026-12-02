@@ -20,10 +20,27 @@ const MeridianExplore=(()=>{
   }
   function fitTarget(p){return [clamp(p[0],-38,38),1,clamp(p[2],-32,32)];}
   function pair(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),angle:Math.atan2(b.y-a.y,b.x-a.x)};}
+  // CSS pixels, independent of screen width: a thumb and a wall-display fingertip
+  // can both return to neutral without travelling across the scene.
+  const holdSlop=8;
+  const holdTurn=(dx,sensitivity)=>Math.sign(dx)*clamp((Math.abs(dx)-holdSlop)*sensitivity/48,0,1);
   function touchSurface(canvas,handlers){
     const fingers=new Map();let moved=false,multi=false,origin,lastTap=null,timer,pending=0,base=null,prev=null,pinching=false,twisting=false;
+    let holdTimer=null,held=false;
     const point=e=>{const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
     function clearTap(){clearTimeout(timer);lastTap=null;}
+    function endHold(){
+      clearTimeout(holdTimer);holdTimer=null;
+      if(held){held=false;handlers.hold(null,0);}
+    }
+    function armHold(id){
+      if(!handlers.canHold?.())return;
+      holdTimer=setTimeout(()=>{
+        holdTimer=null;
+        if(fingers.size!==1||!fingers.has(id)||moved||multi||!handlers.canHold())return;
+        held=true;moved=true;clearTap();handlers.hold(origin,fingers.get(id).x-origin.x);
+      },340);
+    }
     function flush(){
       cancelAnimationFrame(pending);pending=0;
       if(fingers.size!==2||!prev)return;
@@ -34,24 +51,32 @@ const MeridianExplore=(()=>{
       handlers.two(prev,b,pinching?clamp(b.gap/pinchFrom.gap,.35,3):1,twisting?rotation(turnFrom,b):0);prev=b;
     }
     function rebase(){base=prev=fingers.size===2?pair(...fingers.values()):null;pinching=twisting=false;}
-    function cancel(){cancelAnimationFrame(pending);pending=0;fingers.clear();clearTap();rebase();moved=false;multi=false;}
+    function cancel(){cancelAnimationFrame(pending);pending=0;endHold();fingers.clear();clearTap();rebase();moved=false;multi=false;}
+    canvas.addEventListener("contextmenu",e=>{if(held||holdTimer!==null)e.preventDefault();});
     canvas.addEventListener("pointerdown",e=>{
       if(e.pointerType!=="touch")return;
       e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
-      if(!fingers.size){moved=false;multi=false;origin=point(e);}
-      fingers.set(e.pointerId,point(e));if(fingers.size>1){multi=true;clearTap();rebase();}
+      const p=point(e);
+      if(!fingers.size){moved=false;multi=false;origin=p;}
+      fingers.set(e.pointerId,p);
+      if(fingers.size===1){
+        if(lastTap&&Math.hypot(lastTap.x-p.x,lastTap.y-p.y)<28)clearTimeout(timer);
+        armHold(e.pointerId);
+      }else{multi=true;endHold();clearTap();rebase();}
     });
     canvas.addEventListener("pointermove",e=>{
       if(!fingers.has(e.pointerId))return;
       const old=fingers.get(e.pointerId),p=point(e);
       fingers.set(e.pointerId,p);
       if(fingers.size===1){
-        if(!moved&&!multi&&Math.hypot(origin.x-p.x,origin.y-p.y)<4)return;
-        const from=moved||multi?old:origin;moved=true;clearTap();handlers.one(p.x-from.x,p.y-from.y,p);
+        if(held){handlers.hold(origin,p.x-origin.x);return;}
+        if(!moved&&!multi&&Math.hypot(origin.x-p.x,origin.y-p.y)<(holdTimer!==null?holdSlop:4))return;
+        const from=moved||multi?old:origin;moved=true;endHold();clearTap();handlers.one(p.x-from.x,p.y-from.y,p);
       }else if(fingers.size===2&&!pending)pending=requestAnimationFrame(flush);
     });
     canvas.addEventListener("pointerup",e=>{
       if(!fingers.has(e.pointerId))return;
+      endHold();
       if(pending)flush();
       fingers.delete(e.pointerId);rebase();
       if(fingers.size||moved||multi)return;
@@ -99,6 +124,6 @@ const MeridianExplore=(()=>{
     document.addEventListener("fullscreenchange",()=>{sync();if(!expanded())button.focus({preventScroll:true});});
     dialog.addEventListener("close",restore);
   }
-  return {clamp,homeRange,ground,fitTarget,pair,touchSurface,fullView};
+  return {clamp,homeRange,ground,fitTarget,pair,holdTurn,touchSurface,fullView};
 })();
 if(typeof module!=="undefined")module.exports=MeridianExplore;

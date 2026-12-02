@@ -41,6 +41,7 @@
           <div id="scene-view" aria-label="District explorer">
           <div class="city-stage">
             <canvas id="city-canvas" tabindex="0" aria-label="Meridian Basin in 3D. Pinch to zoom, drag to explore, or use the camera buttons." aria-describedby="gesture-guide"></canvas>
+            <i id="walk-ring" aria-hidden="true" hidden></i>
             <span class="city-signal"><b id="city-status">LIVE</b> <span id="city-subtitle"></span></span>
             <div class="city-enter"><button id="scene-full" aria-pressed="false">Full screen</button><button id="sky-view">Dollhouse</button><button id="enter-walk">Street level</button><button id="enter-benches">Square &amp; benches</button></div>
             <div class="scene-zoom" aria-label="Camera zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
@@ -53,7 +54,7 @@
             <label>Run <select id="city-input"></select></label>
             <div class="playback"><button id="street-address">Hear speaker</button><button id="city-pause">Pause</button><button id="city-step">+1 s</button><button id="city-replay">Replay</button><select id="city-speed" aria-label="Street clock speed"><option value="1">1×</option><option value="3">3×</option><option value="8">8×</option></select></div>
           </div>
-          <div id="walk-keys" hidden><span>Mouse: hold to walk, drag to steer. WASD / arrows also work. Face a riser and press Space to hop onto it.</span> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button> <button data-move="jump">Jump</button></div>
+          <div id="walk-keys" hidden><span id="walk-instructions"></span> <button id="walk-cruise" aria-pressed="false" hidden>Start cruise</button> <button data-move="left">Turn left</button> <button data-move="ahead">Walk ahead</button> <button data-move="back">Step back</button> <button data-move="right">Turn right</button> <button data-move="jump">Jump</button></div>
           <div class="explore-hint"><span id="gesture-guide"></span> <span id="fullscreen-note" role="status"></span></div>
           </div>
           <div class="street-evidence"><label>Resident lens <select id="resident"></select></label><div><b id="city-stats"></b><p id="resident-read"></p></div></div>

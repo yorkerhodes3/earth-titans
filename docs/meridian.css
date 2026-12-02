@@ -33,3 +33,8 @@
 body.scene-open{overflow:hidden}.city-stage.diorama{background:radial-gradient(ellipse at 68% 12%,#f9efcb 0%,transparent 42%),linear-gradient(155deg,#91b7c1,#d7e5df 58%,#a7c7c1)}
 @media(pointer:coarse){.city-enter button,.scene-zoom button,.playback button{min-height:44px}.scene-zoom button{min-width:44px}}
 @media(max-height:500px){#scene-view:fullscreen .explore-hint,#scene-dialog .explore-hint,#scene-view:fullscreen #walk-keys span,#scene-dialog #walk-keys span{display:none}.city-controls{padding-block:4px}}
+#city-canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#walk-ring{position:absolute;width:44px;height:44px;box-sizing:border-box;transform:translate(-50%,-50%);border:2px solid #e3f7ac;border-radius:50%;box-shadow:0 0 0 2px #14352dd9,inset 0 0 0 1px #14352d;background:#17352d40;pointer-events:none}
+#walk-ring::after{content:"";position:absolute;inset:2px 0 auto;margin:auto;width:8px;height:8px;border-radius:50%;background:#edffbb;box-shadow:0 0 0 1px #14352d;transform:translateX(var(--steer,0px))}
+#walk-cruise[aria-pressed="true"]{background:#e3f7ac;color:#15352d}
+@media(pointer:coarse){#walk-keys button{min-height:44px}}
