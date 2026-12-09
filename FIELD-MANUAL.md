@@ -102,7 +102,7 @@ The deck is authored and fixed, not a random geopolitical forecast. The capabili
 
 ## Walk the decision
 
-For the state transitions behind the scene, open [Methods → People Action](docs/people-action.html). The [worked errand](docs/people-action.html#experiment) follows the same pump mechanic under two bulletin policies with the cargo receipt held fixed.
+Start with [the opening walk](docs/people-action.html#opening-movement): follow Ada's family twice with the same seed, then change only the seed and compare its first two stops. This separates seeded leisure tours from live steering around other people. The [worked errand](docs/people-action.html#experiment) asks a different question: where does the same pump mechanic go when only the opening stock bulletin changes?
 
 The opening street scene is a labeled **rehearsal**, settled from the example orders, not a forecast of the unfiled class round. Switch between public-first and reserves-first; the open ledger remains pending. After the hearing, the city defaults to the **filed choices**. “Same choices · other queue” is an unsaved counterfactual. The street clock is model time, **not** the seminar timer. Pause, advance one second or replay. Drag the camera; select **Walk the streets** and focus the scene for WASD/arrow keys, or use the on-screen turn/step buttons. Select a resident to follow their errand and hear its rationale in text. The Earth atlas, tables and public minutes remain usable without navigating the scene.
 
