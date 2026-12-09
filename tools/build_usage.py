@@ -109,6 +109,7 @@ def render(d):
         phase_rows.append(tr(link, str(p["requests"]), money(p["nano_aiu"]), pct(p["nano_aiu"], nano)))
     peak = max(phases, key=lambda k: phases[k]["nano_aiu"])
     days = sum_by("day")
+    first_day, last_day = min(days), max(days)
     day_rows = [tr(datetime.fromisoformat(day).strftime("%d %b %Y").lstrip("0"), str(s["requests"]),
                    money(s["nano_aiu"]), money(s["nano_aiu"] / s["requests"])) for day, s in days.items()]
     channel_rows, chart = [], []
@@ -128,6 +129,10 @@ def render(d):
     fields = {
         "cost": money(nano), "credits": f"{nano / NANO_PER_AIU:,.2f}", "nano": f"{nano:,}",
         "requests": str(n), "tokens": f"{tokens:,}", "millions": f"{tokens / 1e6:.2f}M",
+        "first_day": first_day, "first_day_label": datetime.fromisoformat(first_day).strftime("%d %b").lstrip("0"),
+        "last_day": last_day, "last_day_label": datetime.fromisoformat(last_day).strftime("%d %b").lstrip("0"),
+        "active_days": str(len(days)), "model_count": str(d["coverage"]["models"]),
+        "work_hours": f'{m["model_work_ms"] / 3_600_000:.2f}',
         "model": escape(m["id"]), "effort": escape(m["reasoning_effort"]), "reasoning": f'{m["reasoning_tokens"]:,}',
         "work_minutes": f'{m["model_work_ms"] / 60000:.2f}', "mean_s": f'{m["model_work_ms"] / n / 1000:.1f}',
         "span_hours": f"{interval.total_seconds() / 3600:.2f}", "chart": "".join(chart), "channels": "".join(channel_rows),

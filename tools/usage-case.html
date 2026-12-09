@@ -18,10 +18,19 @@
   <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Public accounts / development case study</div>
     <h1>The inference ledger<span>.</span></h1>
     <p>What did it take to build the Meridian, and who pays when the assembly meets again?</p></div></div>
-  <section class="receipt" aria-labelledby="headline"><div>
-    <div class="technical">Receipt 001 · observed development</div>
-    <h2 id="headline">{{cost}}</h2><p>List-price equivalent of building and checking the release. <strong>Not an invoice.</strong></p>
-  </div><dl><div><dt>Model requests</dt><dd>{{requests}}</dd></div><div><dt>Priced tokens</dt><dd>{{millions}}</dd></div><div><dt>AI credits equivalent</dt><dd>{{credits}}</dd></div></dl></section>
+  <section class="glance" id="glance" aria-labelledby="glance-title">
+    <header class="glance-head"><h2 id="glance-title">At a glance</h2><p>Receipt 001 · building and checking the release, not playing it.</p></header>
+    <dl class="glance-grid">
+      <div class="glance-cost"><dt>List-price value</dt><dd>{{cost}}</dd><dd>{{credits}} AI credits equivalent. Not an invoice.</dd></div>
+      <div><dt>Model requests</dt><dd>{{requests}}</dd><dd>Across {{turn_count}} conversation turns.</dd></div>
+      <div><dt>Models used</dt><dd>{{model_count}}</dd><dd><code>{{model}}</code> at <code>{{effort}}</code> reasoning effort.</dd></div>
+      <div><dt>Priced tokens</dt><dd>{{millions}}</dd><dd>{{read_share}} were cache reads.</dd></div>
+      <div><dt>First recorded day</dt><dd><time datetime="{{first_day}}">{{first_day_label}}</time></dd><dd>{{active_days}} active days in the ledger.</dd></div>
+      <div><dt>Last recorded day</dt><dd><time datetime="{{last_day}}">{{last_day_label}}</time></dd><dd>Includes the publication check.</dd></div>
+      <div><dt>Model request time</dt><dd>{{work_hours}} h</dd><dd>Summed durations, not elapsed time or human hours.</dd></div>
+      <div><dt>Release commits</dt><dd>{{commits}}</dd><dd>{{files}} tracked files at release.</dd></div>
+    </dl>
+  </section>
   <p class="scope"><b>Boundary:</b> 30 November–2 December 2026, US Eastern · one matched session in one local Copilot store · through release <a href="https://github.com/yorkerhodes3/earth-titans/commit/5d99150">5d99150</a> and its publication check. The later preparation of this account is excluded.</p>
   <nav class="contents" aria-label="Case study contents"><a href="#model">Model &amp; cache</a><a href="#work">Work by release</a><a href="#time">Time &amp; energy</a><a href="#method">How calculated</a></nav>
 

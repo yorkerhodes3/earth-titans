@@ -30,7 +30,7 @@ The client uses `POST /api/claude` with `messages` and `max_tokens`; expects a `
 
 ### Rehearsal and checks
 
-The [development receipt](docs/ai-usage.html) is a static, offline case study through release `5d99150` and its publication check. Its [aggregate evidence](docs/usage-data.json) is separate from optional classroom proxy usage. The [verification workbook](tools/usage-case.ipynb) rechecks the price and energy arithmetic without access to any chats. The case page needs neither Python nor JavaScript to read.
+The [development receipt](docs/ai-usage.html#glance) opens with an eight-card summary of the measured build through release `5d99150` and its publication check. Its [aggregate evidence](docs/usage-data.json) is separate from optional classroom proxy usage. The [verification workbook](tools/usage-case.ipynb) rechecks the price and energy arithmetic without access to any chats. The case page needs neither Python nor JavaScript to read.
 
 To reproduce the published HTML, clone [CoLab Usage Calc](https://github.com/Ethical-Tech-CoLab/usage-calc) at revision `d688a913d298cec5cca722d73c328f756b3dd685`. With a local Python 3.8+ environment and no package install, run `python tools\build_usage.py --usage-calc C:\path\to\usage-calc --check` from this checkout; omit `--check` to regenerate the page. Edit the [report template](tools/usage-case.html), not the generated page. On an authorized source machine, `--verify-ledger PATH_TO_DB` additionally runs the upstream strict per-row audit against the fixed window, then prints model-time union and sitting sensitivity locally. It does not publish private rows, change the scope or convert missing timings to zero.
 
