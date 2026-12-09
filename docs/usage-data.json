@@ -1,0 +1,60 @@
+{
+  "schema": "earth-titans/ai-usage/1",
+  "repository": "yorkerhodes3/earth-titans",
+  "release": "5d99150b3962ee861165b3fb52d6ebf408dc0b19",
+  "usage_calc_revision": "d688a913d298cec5cca722d73c328f756b3dd685",
+  "from_utc": "2026-11-30T05:00:00.000Z",
+  "until_utc_exclusive": "2026-12-03T05:00:00.000Z",
+  "reporting_zone": "US Eastern (UTC-05:00 during this period)",
+  "first_completion_utc": "2026-12-01T03:40:33.540Z",
+  "last_completion_utc": "2026-12-02T14:07:36.951Z",
+  "coverage": {
+    "local_stores": 1,
+    "matched_sessions": 1,
+    "recorded_turns": 12,
+    "models": 1,
+    "requests_with_agent_id": 0,
+    "rows_with_token_details": 228,
+    "rows_with_recorded_charge": 228,
+    "rows_with_positive_duration": 228,
+    "row_reconciliation": "not independently tested; channel, turn and initiator aggregates reconcile",
+    "model_wall_s": null,
+    "human_time_s": null
+  },
+  "output_at_release": {"commits": 7, "tracked_files": 35},
+  "model": {
+    "id": "gpt-6.2-astra",
+    "reasoning_effort": "xhigh",
+    "requests": 228,
+    "total_nano_aiu": 10202374520000,
+    "reasoning_tokens": 78856,
+    "model_work_ms": 6500944,
+    "flat_input_including_cache": 66953656,
+    "flat_cache_read": 64468902,
+    "flat_cache_write": 2484070,
+    "flat_output": 261536
+  },
+  "channel_unit": "Each entry is [token count, recorded nano-AIU per token].",
+  "rate_groups": [
+    {"tier": "Default", "input": [297,800000], "cache_read": [15750911,40000], "cache_write": [615710,1000000], "output": [123802,4000000]},
+    {"tier": "Long context", "input": [387,1600000], "cache_read": [48717991,80000], "cache_write": [1868360,2000000], "output": [137734,6000000]}
+  ],
+  "initiators": [
+    {"label": "user", "requests": 12, "nano_aiu": 3721010360000, "reasoning_tokens": 2212},
+    {"label": "agent", "requests": 216, "nano_aiu": 6481364160000, "reasoning_tokens": 76644}
+  ],
+  "turns": [
+    {"index":0,"day":"2026-11-30","phase":"Concept and playable ledger","commit":"df50139","requests":36,"nano_aiu":407542520000},
+    {"index":1,"day":"2026-11-30","phase":"Living port and hearings","commit":"50c4319","requests":3,"nano_aiu":174500440000},
+    {"index":2,"day":"2026-11-30","phase":"Living port and hearings","commit":"50c4319","requests":1,"nano_aiu":31603720000},
+    {"index":3,"day":"2026-11-30","phase":"Living port and hearings","commit":"50c4319","requests":34,"nano_aiu":470392560000},
+    {"index":4,"day":"2026-12-01","phase":"Crowds, controls and renewables","commit":"008250f","requests":42,"nano_aiu":1158855440000},
+    {"index":5,"day":"2026-12-01","phase":"Dog-led walks and standards","commit":"dc366a5","requests":21,"nano_aiu":1275200400000},
+    {"index":6,"day":"2026-12-01","phase":"Conversation and spatial sound","commit":"40c50ba","requests":28,"nano_aiu":1211703440000},
+    {"index":7,"day":"2026-12-01","phase":"Fullscreen and spoken debate","commit":"5215daf","requests":43,"nano_aiu":2724010400000},
+    {"index":8,"day":"2026-12-01","phase":"Touch proposal and implementation","commit":"5d99150","requests":1,"nano_aiu":890618800000},
+    {"index":9,"day":"2026-12-01","phase":"Touch proposal and implementation","commit":"5d99150","requests":3,"nano_aiu":117962000000},
+    {"index":10,"day":"2026-12-01","phase":"Touch proposal and implementation","commit":"5d99150","requests":13,"nano_aiu":678027200000},
+    {"index":11,"day":"2026-12-02","phase":"Publication check","commit":null,"requests":3,"nano_aiu":1061957600000}
+  ]
+}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="description" content="The Earth Titans development ledger: measured model requests, tokens and list-price value, with reproducible methods and limits.">
+  <title>AI Usage · The Meridian Ledger</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="usage.css">
+</head>
+<body>
+<a class="skip" href="#receipt">Skip to the receipt</a>
+<header class="mast"><div class="wrap mast-in">
+  <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
+  <nav aria-label="Assembly"><a href="index.html#board">City</a><a href="index.html#council">Debate</a><a href="index.html#guide">Field guide</a><a href="admin.html">Setup</a><a href="ai-usage.html" aria-current="page">AI Usage</a></nav>
+  <span class="edition">Public accounts <b>01</b></span>
+</div></header>
+<main class="wrap audit" id="receipt">
+  <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Public accounts / development case study</div>
+    <h1>The inference ledger<span>.</span></h1>
+    <p>What did it take to build the Meridian, and who pays when the assembly meets again?</p></div></div>
+  <section class="receipt" aria-labelledby="headline"><div>
+    <div class="technical">Receipt 001 · observed development</div>
+    <h2 id="headline">{{cost}}</h2><p>List-price equivalent of building and checking the release. <strong>Not an invoice.</strong></p>
+  </div><dl><div><dt>Model requests</dt><dd>{{requests}}</dd></div><div><dt>Priced tokens</dt><dd>{{millions}}</dd></div><div><dt>AI credits equivalent</dt><dd>{{credits}}</dd></div></dl></section>
+  <p class="scope"><b>Boundary:</b> 30 November–2 December 2026, US Eastern · one matched session in one local Copilot store · through release <a href="https://github.com/yorkerhodes3/earth-titans/commit/5d99150">5d99150</a> and its publication check. The later preparation of this account is excluded.</p>
+  <nav class="contents" aria-label="Case study contents"><a href="#model">Model &amp; cache</a><a href="#work">Work by release</a><a href="#time">Time &amp; energy</a><a href="#method">How calculated</a></nav>
+
+  <section id="model"><div class="kicker">01 / Open the manifest</div><h2>One model. Two price tiers.</h2>
+    <p>All {{requests}} recorded calls name <strong>{{model}}</strong>, with <code>{{effort}}</code> reasoning effort. They processed <strong>{{tokens}} priced tokens</strong> across {{turn_count}} conversation turns. That is repeated traffic through a context window, not {{tokens}} distinct words of source material. No other model or labelled subagent appears in the measured build.</p>
+    <div class="audit-grid"><div class="figure"><div class="technical">Same traffic / two denominators</div>
+      {{chart}}
+      <div class="key"><span class="c-input">Fresh</span><span class="c-cache_read">Cache read</span><span class="c-cache_write">Cache write</span><span class="c-output">Output</span></div>
+      <p>Reads account for <b>{{read_share}}</b> of tokens but <b>{{read_cost_share}}</b> of value. The cheap, high-volume channel is not the whole cost.</p>
+    </div><div class="scroll"><table><caption>Priced traffic · amounts shown to four decimals</caption><thead><tr><th>Channel</th><th>Tokens</th><th>USD equiv.</th><th>Value share</th></tr></thead><tbody>{{channels}}</tbody></table></div></div>
+    <p><strong>Why only {{priced_input}} fresh-input tokens?</strong> The input column on a request already includes cache traffic: {{cache_tokens}} cache-read and cache-write tokens plus {{priced_input}} uncached input tokens equals {{pooled_input}} input tokens. A new passage can be charged as a cache write. It would be wrong to conclude that the designer typed only {{priced_input}} tokens, or to add the cache to that input column a second time. The ledger also reports {{reasoning}} reasoning tokens; these are a diagnostic, not a fifth charge.</p>
+    <details class="fold"><summary>Inspect all eight recorded channel rates</summary>
+      <div class="scroll"><table><caption>Token count and recorded USD equivalent per million tokens (M)</caption>
+        <thead><tr><th>Context tier</th><th>Fresh input</th><th>Cache read</th><th>Cache write</th><th>Output</th><th>Value</th></tr></thead><tbody>{{rates}}</tbody></table></div>
+      <p>Tier names match GitHub's published GPT-6.2 Astra schedule (default up to 272K input; long context above it). Counts are grouped by the rates actually present in the ledger, not by guessing a tier from a turn's total size. Long-context entries account for <b>{{long_cost}} ({{long_share}})</b>. The grouped data do not establish how many calls were in each tier.</p>
+    </details>
+    <aside class="counter"><span class="kicker">Counterfactual / same traffic, different price</span><p>If each cache read and write had instead been priced as fresh input <em>in its own tier</em>, with output unchanged, the equivalent would be <strong>{{counterfactual}}, or {{ratio}}×</strong> the recorded value. That is a price experiment, not money demonstrably saved: a team without caching might have sent much less context.</p></aside>
+  </section>
+
+  <section id="work"><div class="kicker">02 / Follow the work</div><h2>Which decisions moved the account?</h2>
+    <p>The measured release contains {{commits}} commits and {{files}} tracked files. The largest work block was <strong>{{peak}} ({{peak_cost}})</strong>. That block includes navigation, implementation, testing and publication work; it does not mean the recorded voice itself cost {{peak_cost}} to synthesize.</p>
+    <div class="audit-grid"><div class="scroll"><table><caption>Chronological work blocks · links identify the corresponding release</caption><thead><tr><th>Work block</th><th>Calls</th><th>USD equiv.</th><th>Share</th></tr></thead><tbody>{{phases}}</tbody></table></div>
+      <div><div class="scroll"><table><caption>Requests completing on each local day · UTC−05:00</caption><thead><tr><th>Day</th><th>Calls</th><th>USD equiv.</th><th>USD / call</th></tr></thead><tbody>{{days}}</tbody></table></div>
+        <div class="scroll"><table><caption>Request initiator · not the identity of a player</caption><thead><tr><th>Initiator</th><th>Calls</th><th>USD equiv.</th><th>USD / call</th></tr></thead><tbody>{{initiators}}</tbody></table></div>
+      </div></div>
+    <p>The publication check took only three calls. Its value exceeds the first concept block's despite the latter taking 36 calls. Counting calls would rank these tasks backwards; carrying the accumulated conversation has a price. The ledger can show the difference, not prove which editing strategy would have avoided it. An “agent” continuation is not another Titan, another contributor or another model.</p>
+  </section>
+
+  <section id="time"><div class="kicker">03 / The resource constraint</div><h2>Clocks are not power meters.</h2>
+    <div class="audit-grid"><article class="note"><h3>{{work_minutes}} request-minutes</h3>
+      <p><b>Measured:</b> the sum of recorded request durations, averaging {{mean_s}} seconds per call. The first and last completions were {{span_hours}} hours apart, spanning nights and pauses. Neither figure is a person's work time.</p>
+      <p><b>Not established here:</b> the union of overlapping inference intervals, engaged sittings, and human labor. A union needs the individual completion times and durations together. Subtracting the duration sum from calendar span would turn the night into labor.</p></article>
+      <article class="note"><h3>{{wh_low}}–{{wh_high}} Wh</h3><p><b>Illustrative scenarios, not measured electricity or a confidence interval.</b> Usage Calc applies four published per-query assumptions to {{requests}} calls. This long-context, cached coding workload need not resemble those benchmark queries.</p>
+        <div class="scroll"><table><caption>Modeled electricity for the entire measured build</caption><thead><tr><th>Scenario</th><th>Wh / call</th><th>kWh</th></tr></thead><tbody>{{energy}}</tbody></table></div>
+      </article></div>
+    <p>The provider's hardware, site, electricity mix, water use and embodied carbon are unknown. The district's wind and waterwheel meters are simulated classroom instruments. They did not supply the GPUs and cannot substantiate an offset.</p>
+  </section>
+
+  <section id="play"><div class="kicker">04 / A second sitting</div><h2>Building is not playing.</h2>
+    <p>Opening the static site, walking the streets, settling the four rounds and playing the bundled testimony require <strong>zero live model calls</strong>. The eight personas are rules and briefs, not eight agents running in the cloud. The optional advisor is different: explicitly choosing <em>Ask proxy once</em> sends a public prompt to an instructor-operated service. Its provider, use and cost are not in this development receipt. No class attendance or per-student cost is inferred.</p>
+    <aside class="counter"><span class="kicker">Motion for the seminar</span><p>If a second class reuses the same game offline, what doubles: the number of learners, the historical inference bill, or neither? Defend your denominator before claiming an efficiency gain.</p></aside>
+  </section>
+
+  <section id="method"><div class="kicker">05 / Inspector's notes</div><h2>How this was calculated.</h2>
+    <ol class="method">
+      <li><b>Draw the boundary before counting.</b> Match the exact repository name or normalized checkout directory in the local Copilot ledger. Use completion timestamps from 30 November 00:00 through, but not including, 3 December 00:00 Eastern. One matching session contained usage. Include the release verification; exclude this retrospective, unrelated projects, ancestor design examples and student proxy traffic. The same session seen in another index is not extra spend.</li>
+      <li><b>Price the channels, not a guessed model.</b> Group entries in <code>assistant_usage_events.token_details_json</code> by token type and <code>costPerBatch / batchSize</code>. Multiply token counts by their recorded rates. Across the two rate groups, the sum is exactly <strong>{{nano}} nano-AIU</strong>, equal to the sum of the separately recorded request charges and to the totals grouped by turn and initiator. All {{requests}} rows have details, a charge and a positive duration. This verifies the <em>aggregate</em> identity; it is not a claim that every row was independently repriced.</li>
+      <li><b>Convert once, round last.</b> Usage Calc treats one billion nano-AIU as one AI credit; GitHub documents one AI credit as one US cent. Thus <code>USD equivalent = nano-AIU ÷ 100,000,000,000</code>. Use unrounded integers for reconciliation. Displayed dollar rows can differ by a cent when added. Subscription allowances, discounts, invoices and cash paid are not available.</li>
+      <li><b>Attribute time and work conservatively.</b> Turn groups were aligned with the release chronology and assigned descriptive labels, not extracted from prompts. Each turn's first and last completion fell on the same Eastern date, so the daily rollup uses that date. These are work blocks, not instrumented feature-level costs. Only the duration sum is reported. The optional stricter audit merges <code>[completion − duration, completion]</code> intervals and compares 2/5/10/30-minute idle cutoffs; any non-model residual is inferred, never observed labor.</li>
+      <li><b>Keep a reproducible receipt.</b> The <a href="usage-data.json" download>aggregate data (JSON)</a> contain counts and prices, not prompts, responses, local paths, private briefs or session IDs. The <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/tools/build_usage.py">report builder</a> uses the pinned CoLab conversion and energy functions and fails on inconsistent totals. Direct access to the private SQLite file was unavailable for this edition, so its optional strict per-row/interval check is <em>not</em> marked passed. A second device, unlogged work or another provider could raise the project total. Missing evidence is not a zero.</li>
+    </ol>
+    <p class="sources"><strong>Method &amp; sources:</strong>
+      <a href="https://github.com/Ethical-Tech-CoLab/usage-calc/tree/d688a913d298cec5cca722d73c328f756b3dd685">Usage Calc, pinned revision</a> ·
+      <a href="https://ethical-tech-colab.github.io/manhattan-bridge-noise-dumbo/read/usage.html">Silencing the Span, worked example</a> ·
+      <a href="https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing">GitHub credit definition &amp; tier schedule</a> ·
+      <a href="https://www.microsoft.com/en-us/research/publication/energy-use-of-ai-inference-efficiency-pathways-and-test-time-compute/">Oviedo et al., inference energy scenarios (2025)</a>.
+      The bridge study supplies a method, not this project's usage figures.
+      <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/tools/usage-case.ipynb">Rehear the receipt: classroom verification workbook</a>.</p>
+  </section>
+</main><footer><div class="wrap"><b>EARTH TITANS</b><span>Development receipt · fixed release · no visitor telemetry</span></div></footer>
+</body></html>
