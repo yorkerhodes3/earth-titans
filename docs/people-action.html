@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="description" content="Follow an errand through the Meridian: who gets a destination, how pedestrians find a route, why they queue, and what makes a crowd gather or disperse.">
+  <title>People Action · Methods · Earth Titans</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="usage.css">
+</head>
+<body>
+<a class="skip" href="#people-action">Skip to People Action</a>
+<header class="mast"><div class="wrap mast-in">
+  <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
+  <nav aria-label="Assembly"><a href="index.html#board">City</a><a href="index.html#council">Debate</a><a href="index.html#guide">Field guide</a><a href="admin.html">Setup</a><a href="methods.html" aria-current="true">Methods</a></nav>
+  <span class="edition">Street model <b>02</b></span>
+</div></header>
+<main class="wrap audit">
+  <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Meridian / Field notes</div>
+    <h1>Methods<span>.</span></h1></div></div>
+  <nav class="method-tabs" aria-label="Methods sections"><a href="methods.html">AI Usage</a><a href="people-action.html" aria-current="page">People Action</a></nav>
+  <article class="method-chapter" id="people-action" aria-labelledby="people-title">
+    <header class="chapter-intro"><h2 id="people-title">People Action</h2>
+      <p>Why does Sol walk to the repair yard in one replay and go straight to the noticeboard in another? His job and the delivery are identical. What changes is whether he knows the metal counter is empty.</p></header>
+
+    <section class="glance" aria-labelledby="people-glance"><header class="glance-head"><h2 id="people-glance">At a glance</h2><p>Street rules, not model calls. All decisions run locally.</p></header>
+      <dl class="glance-grid">
+        <div class="glance-cost"><dt>Errands per target lot</dt><dd>4</dd><dd>A landed public lot supplies four shares in that same lane.</dd></div>
+        <div><dt>Street junctions</dt><dd>32</dd><dd>Main streets and diagonal passages connect destinations.</dd></div>
+        <div><dt>Counter interval</dt><dd>1.1 s</dd><dd>Cooldown after issuing one share; each lane has its own queue.</dd></div>
+        <div><dt>Gathering duration</dt><dd>90 s</dd><dd>Households resume their tours when the call expires.</dd></div>
+      </dl>
+    </section>
+    <nav class="contents" aria-label="People Action contents"><a href="#errands">Service errands</a><a href="#routes">Walking &amp; waiting</a><a href="#households">Households</a><a href="#reactions">Social behavior</a><a href="#experiment">Replay the decision</a></nav>
+
+    <section id="errands"><div class="kicker">01 / Who needs to walk?</div><h2>Start with the receipt.</h2>
+      <p>The council engine settles the orders <em>before</em> the street model runs. For each of water, power, grain and metal, the case's public target sets the number of errands. The actual public arrivals set opening stock. Private reserves are not public deliveries. A rehearsal uses an example receipt; a filed round uses its own. Walking cannot change either receipt.</p>
+      <div class="scroll"><table class="decision-table"><caption>One service worker, one lane, at most one share</caption>
+        <thead><tr><th>Decision</th><th>What the worker does next</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Opening information<small>outbound or diverting</small></th><td>With counter-only information, everyone checks in person. With partial posting, every third worker (starting with ID 0) sees the opening receipt. With universal posting, everyone sees it. A worker who knows their lane starts empty goes straight to the noticeboard. Everyone else heads to their designated counter.</td></tr>
+          <tr><th scope="row">Arrival<small>outbound → queue</small></th><td>The worker receives a numbered ticket. The counter serves in arrival order, not by job title or council seat. If arrivals occur in the same step, the engine processes workers in their stable creation order.</td></tr>
+          <tr><th scope="row">Share available<small>queue → returning → home</small></th><td>When the lane's service clock is ready, the first ticket takes one share. The lane loses one share; the worker returns to their workplace and settles. They count as served when the share is issued, not when they finish walking home.</td></tr>
+          <tr><th scope="row">Counter exhausted<small>queue → diverting → unmet</small></th><td>Waiting or newly arriving workers record an empty visit and divert to the noticeboard. On arrival there, their claim is unfilled. Direct diversion on an opening bulletin is also unfilled, but is <em>not</em> an empty counter visit. Surplus grain cannot satisfy a metal claim.</td></tr>
+          <tr><th scope="row">Ecological redline<small>stopped</small></th><td>If the settlement is halted, workers start stopped. No one queues, consumes stock or records an empty visit. This is a halted distribution, not a city of denied tickets.</td></tr>
+        </tbody>
+      </table></div>
+      <details class="fold"><summary>Initialization and the model clock</summary>
+        <p>Jobs are assigned by lane: standpipe steward, clinic technician, kitchen runner or pump mechanic. Workers are created in interleaved lane order. IDs determine names, home junctions, individual offsets and walking pace (2.1–3.4 model metres per second); the first four errands start on the market street. Spawning searches outwards for free pavement rather than stacking people at one coordinate.</p>
+        <p>One model step is 0.05 seconds. Households move first, then workers move, then the four counters process their lines. The interface can pause, step one second, or advance at 1×, 3× or 8×. These are not class minutes. Once the service cohort finishes, ordinary town life can continue. A redline stops the street clock.</p>
+      </details>
+      <p class="sources">Read the implementation: <a href="engine.js">order settlement</a> · <a href="residents.js">worker creation, state changes and counter service</a> · <a href="meridian-live.js">clock and receipt selection</a>.</p>
+    </section>
+
+    <section id="routes"><div class="kicker">02 / How does a person get there?</div><h2>Choose a route, then find room for each step.</h2>
+      <p>The street graph decides <em>which junction is next</em>. It does not grant permission to pass through someone to reach it. Each walker has a physical footprint, including a player visiting the district on foot.</p>
+      <ol class="method">
+        <li><b>Plan.</b> Search neighboring junctions in order of lowest accumulated cost (Dijkstra's algorithm). For a service worker, an edge costs <code>length × (1 + jitter) + 0.9 × incoming traffic</code>. Traffic counts other service workers whose next waypoint is that junction, not everyone visible there. A seeded draw adds up to <code>0.35 × route variation</code> to the length multiplier. Household tours use up to <code>0.42 × variation</code> and omit that traffic penalty. Variation zero removes the random route cost and sway, not collision checks.</li>
+        <li><b>Take a step.</b> Aim at the next waypoint with a small gait-dependent sway. Try straight ahead, then progressively wider left/right alternatives. Accept a move only on walkable pavement, at an allowed terrain height and with the entire swept footprint clear of neighbors. Walkers already processed occupy their new positions; others still occupy their old ones. Vendors, the speaker and the benches' delegates are obstacles, not extra walkers. If no step clears, stay put.</li>
+        <li><b>Detour or yield.</b> If attempted travel accumulates without enough progress, search the local one-metre pavement grid around blocked cells. Enter it through a point reachable from the actual feet, not through the blocker. Keep a useful detour when a companion moves slightly. In a packed junction with no useful exit, try a short step toward lower crowd density. A companion's detour stays close to the guide.</li>
+        <li><b>Arrive and stop.</b> A worker may join a crowded counter on its approach rather than needing the exact coordinate occupied by the first ticket. After returning or recording a claim, reserve a nearby, directly reachable resting place. If that final step is blocked, stop where there is room. Standing feet do not continually replan a walk into a neighbor.</li>
+      </ol>
+      <details class="fold"><summary>Distances and tolerances used by the walker</summary>
+        <p>Service workers have a 0.36 m radius. Visiting adults use 0.38 m, children 0.29 m and dogs 0.32 m. Autonomous walkers exclude terrain over 1.05 m; the player's bench jump is a separate control. Service waypoint tolerance is 1.55 m (up to 0.85 m extra when blocked); a worker on the last leg can register arrival within 3.7 m of the goal junction. The per-worker offset prevents all tickets aiming at one point.</p>
+        <p>A step counts as progress toward a detour leg when it improves the best distance by more than 0.23 m. After more than 2.6 m of attempted travel without that progress, the walker looks for a detour. The local search uses eight neighboring directions, excludes occupied cells and, if it cannot reach the target, uses the reachable point closest to it. Resting is a separate, short walk: try up to 48 nearby positions, respect existing reservations, and stop within 0.08 m.</p>
+      </details>
+      <p class="sources">Read <a href="district.js">the street graph, seeded generator, path search, clearance, detour and resting rules</a>.</p>
+    </section>
+
+    <section id="households"><div class="kicker">03 / Who else is on the street?</div><h2>A household is not a service ticket.</h2>
+      <p>Setup adds 0–48 townspeople independently of demand. The model cycles through named household templates: families, couples, individuals and dog walkers. Children count toward the human setting; up to three dogs are additional. These visitors occupy pavement but never take a service share.</p>
+      <div class="audit-grid"><article class="note"><h3>An ordinary tour</h3>
+        <p>The guide selects a seeded destination from six stops: petitions, ferry landing, market, millrace, waterfront or north arcade. After the first choice, the next stop differs from the last. Near the destination the group leaves its waypoint route and approaches a household-specific spot. It stays for 2.5–6.5 model seconds before choosing again.</p></article>
+        <article class="note"><h3>A public call</h3><p>A debate draws groups to the square, an argument to the market, a shipment to the quay, and an exhibition bout to the ferry steps. Each group approaches a separate place along the frontage. Its guide faces the event on arrival. A new call retargets the groups; dispersal or the 90-second deadline restores ordinary tours. Service workers keep doing their errands.</p></article></div>
+      <details class="fold"><summary>Who leads, who waits, and how the leash works</summary>
+        <p>A dog leads when one is present; otherwise the first human guides the household. Groups with a child walk at 1.52 m/s; others at 1.95 m/s. Beyond a 2.35 m gap the guide slows to 30% pace, and beyond 2.9 m it waits. A dog waits sooner, at 1.85 m. Followers can catch up at 2.7 m/s, aiming beside and slightly behind the guide. If that place is inaccessible, blocked at close quarters, or the gap exceeds 2.5 m, they approach the guide directly without crossing another body.</p>
+        <p>Near an ordinary stop (4 m) or gathering (8 m), the guide aims directly for the group's spot, settling within 1.1 m. Nearby companions then settle rather than pacing. The leash drawing connects already-computed positions; it does not pull the dog or owner through obstacles.</p>
+      </details>
+      <p class="sources">Read <a href="town.js">household templates, itineraries, event calls and guide/follower rules</a> · <a href="setup.js">allowed treatments and defaults</a>.</p>
+    </section>
+
+    <section id="reactions"><div class="kicker">04 / What does a gesture mean?</div><h2>Applause is not a vote.</h2>
+      <p>Only stationary human visitors in a gathered group within 3.3 m of their guide join the audience reaction. Dogs and people still walking do not. In mixed mode the occasion selects a palette; the person's ID and a repeating time slot select their gesture. An instructor can instead stage anger, groans, clapping, silence, taunting, heckling or joy. The displayed count is the number currently showing that reaction, not the number of supporters of a policy.</p>
+      <p>Other nearby stationary humans can converse: if each is the other's nearest idle neighbor within 2.15 m, they face one another and alternate speaking and listening in 3.2-second turns. Heads, hands and torsos move while the feet remain planted. Vendors and the active floor speaker have staged poses. Optional voices and crowd cues follow the listener's camera; they give no walker new information. No language model chooses a route, a partner or a vote.</p>
+      <p class="sources">Read <a href="crowd.js">audience eligibility, reaction palettes and conversational pairing</a> · <a href="meridian-art.js">body and gait animation</a> · <a href="street-audio.js">positioned sound</a>.</p>
+    </section>
+
+    <section id="experiment"><div class="kicker">05 / Reproduce a decision</div><h2>Follow Sol on the same receipt.</h2>
+      <p>Round one's public-first example targets <b>2 water, 2 power, 2 grain and 1 metal</b> lots. It lands <b>1, 2, 2 and 0</b> respectively. That gives 28 errands and 20 available shares. Both runs use seed 3181, mixed route variation, 16 extra townspeople, no public call and no walking observer. Sol is the same pump mechanic and metal is equally unavailable:</p>
+      <div class="audit-grid"><article class="note"><h3>Only the counter knows</h3><ol class="trace">
+        <li><time>0.00 s</time> · Sol sets off for the repair yard.</li>
+        <li><time>11.90 s</time> · The counter is empty. Sol diverts to the noticeboard; this counts as an empty visit.</li>
+        <li><time>23.45 s</time> · The claim is recorded unfilled.</li>
+      </ol></article><article class="note"><h3>Everyone sees opening stock</h3><ol class="trace">
+        <li><time>0.00 s</time> · Seeing zero metal, Sol heads directly to the noticeboard.</li>
+        <li><time>12.50 s</time> · The same claim is recorded unfilled, without an empty counter visit.</li>
+      </ol></article></div>
+      <p>Across the cohort, posting the bulletin reduces empty visits from <b>8 to 4</b> while <b>20 of 28</b> errands are served either way. The bulletin reports <em>opening</em> stock; a counter that opens with stock can run out before a worker arrives. Now change the allocation instead: with the same orders but reserves first, only <b>12 of 28</b> are served. Information changed journeys. Priority changed access.</p>
+      <aside class="counter"><span class="kicker">Try it in the city</span><p><a href="index.html?seed=3181&amp;event=none&amp;visitors=16&amp;variance=1&amp;bulletin=counter&amp;camera=follow#board">Open the default-seed experiment</a>. In round one, use the public-first rehearsal, select <b>Sol · Pump mechanic</b> in the resident lens, then compare the two opening bulletins under <b>Street experiment</b>. The automated pair uses the same starting inputs, no walking observer and no mid-run calls. You can also <a href="admin.html">change one setup value</a> for a new trial.</p></aside>
+      <p><b>Reading the result:</b> the matched trial advances at most 6,000 steps (300 model seconds). It reports issued shares, unfilled claims at the noticeboard, empty visits, and service-worker travel before final parking. If a trip is still in progress at the cutoff it is flagged, not recoded as denied. A worker can already hold a share while still walking home. More townspeople or a walking observer can delay a journey without creating new stock. These are rules for an invented district, not predictions about real people.</p>
+      <p class="sources">Executable checks: <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/test/seminar.test.js">shares, matched bulletins and redlines</a> · <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/test/district.test.js">collisions, families and resting places</a> · <a href="https://github.com/yorkerhodes3/earth-titans/blob/main/test/crowd.test.js">audience and conversation boundaries</a>.</p>
+    </section>
+  </article>
+</main><footer><div class="wrap"><b>EARTH TITANS</b><span>Street methods · seeded local simulation · no visitor telemetry</span></div></footer>
+</body>
+</html>

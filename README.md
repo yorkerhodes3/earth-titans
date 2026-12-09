@@ -1,6 +1,6 @@
 # Earth Titans
 
-**[Play the Meridian Assembly](https://yorkerhodes3.github.io/earth-titans/)** · **[Instructor setup](https://yorkerhodes3.github.io/earth-titans/admin.html)** · [AI Usage](docs/ai-usage.html) · [Concept for review](CONCEPT-IDEA.md) · [Instructor's field manual & research](FIELD-MANUAL.md)
+**[Play the Meridian Assembly](https://yorkerhodes3.github.io/earth-titans/)** · **[Instructor setup](https://yorkerhodes3.github.io/earth-titans/admin.html)** · [Methods](docs/methods.html) · [Concept for review](CONCEPT-IDEA.md) · [Instructor's field manual & research](FIELD-MANUAL.md)
 
 An eight-seat, single-laptop strategy game for a global-affairs seminar. Dispatch, reserve, restore or overdraw four resources; negotiate public compacts and try to meet an institutional mandate. A shared ecological redline overrides every individual score. The four-round class plan, including debrief, is 120 minutes. This is a **concept prototype**, not a forecast or a representation of any real leader's private beliefs.
 
@@ -30,9 +30,9 @@ The client uses `POST /api/claude` with `messages` and `max_tokens`; expects a `
 
 ### Rehearsal and checks
 
-The [development receipt](docs/ai-usage.html#glance) opens with an eight-card summary of the measured build through release `5d99150` and its publication check. Its [aggregate evidence](docs/usage-data.json) is separate from optional classroom proxy usage. The [verification workbook](tools/usage-case.ipynb) rechecks the price and energy arithmetic without access to any chats. The case page needs neither Python nor JavaScript to read.
+**Methods** has two offline-readable tabs. [AI Usage](docs/methods.html#glance) retains the eight-card development receipt through release `5d99150`, its publication check and the [aggregate evidence](docs/usage-data.json). The [verification workbook](tools/usage-case.ipynb) rechecks the price and energy arithmetic without access to chats. [People Action](docs/people-action.html) traces how errands, queues, routes, households and crowd reactions work, with links to the implementation and a matched example. Neither tab needs Python or JavaScript to read.
 
-To reproduce the published HTML, clone [CoLab Usage Calc](https://github.com/Ethical-Tech-CoLab/usage-calc) at revision `d688a913d298cec5cca722d73c328f756b3dd685`. With a local Python 3.8+ environment and no package install, run `python tools\build_usage.py --usage-calc C:\path\to\usage-calc --check` from this checkout; omit `--check` to regenerate the page. Edit the [report template](tools/usage-case.html), not the generated page. On an authorized source machine, `--verify-ledger PATH_TO_DB` additionally runs the upstream strict per-row audit against the fixed window, then prints model-time union and sitting sensitivity locally. It does not publish private rows, change the scope or convert missing timings to zero.
+To reproduce the published receipt, clone [CoLab Usage Calc](https://github.com/Ethical-Tech-CoLab/usage-calc) at revision `d688a913d298cec5cca722d73c328f756b3dd685`. With a local Python 3.8+ environment and no package install, run `python tools\build_usage.py --usage-calc C:\path\to\usage-calc --check` from this checkout; omit `--check` to regenerate both the Methods landing page and its identical [legacy AI Usage URL](docs/ai-usage.html). Edit the [report template](tools/usage-case.html), not either generated copy. On an authorized source machine, `--verify-ledger PATH_TO_DB` additionally runs the upstream strict per-row audit against the fixed window, then prints model-time union and sitting sensitivity locally. It does not publish private rows, change the scope or convert missing timings to zero.
 
 With Node.js 20+ (maintainers only), from the repository root:
 

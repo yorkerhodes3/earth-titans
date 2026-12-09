@@ -164,10 +164,12 @@ if __name__ == "__main__":
     if args.verify_ledger:
         verify_ledger(receipt, args.verify_ledger)
     page = render(receipt)
-    target = ROOT / "docs" / "ai-usage.html"
-    if args.check:
-        require(target.read_text(encoding="utf-8") == page, "The AI Usage page is stale.")
-    else:
-        with target.open("w", encoding="utf-8", newline="\n") as out:
-            out.write(page)
+    # Keep old receipt URLs and fragments readable on Pages and file:// without a script or redirect.
+    for filename in ("methods.html", "ai-usage.html"):
+        target = ROOT / "docs" / filename
+        if args.check:
+            require(target.read_text(encoding="utf-8") == page, f"{filename} is stale.")
+        else:
+            with target.open("w", encoding="utf-8", newline="\n") as out:
+                out.write(page)
     print(f"Verified {receipt['model']['requests']} requests against rate, turn and initiator totals.")
