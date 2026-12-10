@@ -1,0 +1,3 @@
+# Generated MP3 wrappers must keep stable byte counts and are not useful as text diffs.
+docs/voices/*.js text eol=lf linguist-generated=true
+docs/voices/*-*.js -diff

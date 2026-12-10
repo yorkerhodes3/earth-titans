@@ -285,7 +285,7 @@ function openMeridian(config) {
   const addressButtons=[$("street-address"),$("chamber-address")];
   function addressKey(){return `${settings?.session}:${settings?.index}:${speaker}`;}
   function syncSpeech(){
-    const parts=MeridianAddresses.address(settings?.index,speaker),available=!!parts&&!w?.closed;
+    const parts=MeridianAddresses.address(settings?.index,speaker,config.voice),available=!!parts&&!w?.closed;
     for(const b of addressButtons){b.disabled=!available||soundBusy;b.textContent=sound.speaking?"Stop speech":"Hear speaker";}
     $("floor-transcript").textContent=available?`${AtlasData.roles[speaker].name}: ${parts.map(p=>p.text).join(" ")}`:"The floor is closed. Select an open hearing to hear demo testimony.";
     for(const id of ["spoken-caption","chamber-caption"]){$(id).hidden=!caption;$(id).textContent=caption;}
@@ -295,7 +295,7 @@ function openMeridian(config) {
     sound.stopAddress();caption="";syncSpeech();
   }
   async function playAddress(){
-    const parts=MeridianAddresses.address(settings?.index,speaker);if(!parts||w.closed)return;
+    const parts=MeridianAddresses.address(settings?.index,speaker,config.voice);if(!parts||w.closed)return;
     lastAddress=addressKey();speechError="";caption="Loading demo testimony…";
     try {
       const playing=sound.address(parts,text=>{caption=`${AtlasData.roles[speaker].name}: ${text}`;syncSpeech();},()=>{caption="";syncSpeech();});

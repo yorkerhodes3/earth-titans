@@ -71,12 +71,10 @@ const MeridianSound=(()=>{
       if(!ctx||ctx.state!=="running")throw Error("Audio output is not available.");
       stopAddress();speaking=true;const id=serial,engine=ctx;
       try{
-        const bank=await MeridianAddresses.recordings();
-        if(id!==serial)return;
         const buffers=await Promise.all(segments.map(async({key})=>{
-          if(!bank[key])throw Error(`Missing demo recording: ${key}.`);
           if(!clips.has(key)){
-            const bytes=Uint8Array.from(atob(bank[key]),c=>c.charCodeAt(0));
+            const encoded=await MeridianAddresses.recording(key);if(id!==serial)return null;
+            const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
             const decoded=await engine.decodeAudioData(bytes.buffer);if(id!==serial)return null;
             clips.set(key,decoded);
           }

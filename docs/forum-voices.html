@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a"><meta name="description" content="Audition the Meridian's forum speakers. Compare two voices, a plain reading, and a scored rebuttal against the original cost control.">
+  <title>Forum Voices · Methods · Earth Titans</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="usage.css">
+  <script defer src="data.js"></script><script defer src="addresses.js"></script><script defer src="voices/sizes.js"></script><script defer src="voice-lab.js"></script>
+</head>
+<body>
+<a class="skip" href="#audition">Skip to listening desk</a>
+<header class="mast"><div class="wrap mast-in">
+  <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
+  <nav aria-label="Assembly"><a href="index.html#board">City</a><a href="index.html#council">Debate</a><a href="index.html#guide">Field guide</a><a href="admin.html">Setup</a><a href="methods.html" aria-current="true">Methods</a></nav>
+  <span class="edition">Listening desk <b>01</b></span>
+</div></header>
+<main class="wrap audit">
+  <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Meridian / Field notes</div><h1>Methods<span>.</span></h1></div></div>
+  <nav class="method-tabs" aria-label="Methods sections"><a href="methods.html">AI Usage</a><a href="people-action.html">People Action</a><a href="forum-voices.html" aria-current="page">Forum Voices</a></nav>
+  <article class="method-chapter">
+    <header class="chapter-intro"><h2>Forum Voices</h2><p><strong>Give the speaker an opponent, not an accent.</strong> Address the assembly, grant the strongest point against you, then turn to a fact the other side must answer. Slow down for the motion. Reserve the grand close for a decision that deserves one.</p></header>
+    <section id="audition"><div class="kicker">01 / Listening desk</div><h2>Hear the difference.</h2>
+      <p>Press <b>Play take</b>, then switch voice or delivery. Start with the same low-water question at the same volume and player speed.</p>
+      <noscript><p>Audio comparison and scoring need JavaScript. The scripts, directions and voice recommendations below remain readable.</p></noscript>
+      <div id="listening-controls" hidden>
+        <div class="toolbar"><label>Passage <select id="lab-passage"></select></label><label>Recording <select id="lab-take"></select></label>
+          <button type="button" class="primary" id="lab-play">Play take</button><a id="lab-link" href="forum-voices.html">Link to this take</a> <a id="lab-floor" href="index.html#council">Try this voice on the floor</a></div>
+        <div class="audit-grid"><div class="note"><span class="kicker">Listen first</span>
+          <audio id="lab-player" controls preload="none" aria-label="Forum audition player" hidden></audio><p id="lab-note" role="status">No audio loaded.</p>
+          <details class="fold"><summary>Read the spoken script</summary><p id="lab-transcript"></p></details></div>
+          <div class="note"><span class="kicker">Director's cues · not spoken</span><ol class="trace" id="lab-beats"></ol><p id="lab-size"></p></div></div>
+        <details class="fold" open><summary>A one-minute comparison · change one thing at a time</summary>
+          <ol class="method"><li><b>Words:</b> play <a href="?passage=case-1&amp;take=zira-original#audition">Zira reading the old water script</a>, then <a href="?passage=case-1&amp;take=zira-plain#audition">Zira reading the new one</a>. Both are plain.</li>
+            <li><b>Cadence:</b> keep the new words and switch to <a href="?passage=case-1&amp;take=zira#audition">Zira, paced</a>. Listen for the breath before the question.</li>
+            <li><b>Voice:</b> switch to <a href="?passage=case-1&amp;take=mark#audition">Mark, paced</a>. The words and directions are identical.</li></ol>
+          <p>The <a href="?passage=case-1&amp;take=legacy#audition">original recording</a> is a separate, unchanged quality and cost benchmark.</p>
+        </details>
+        <details class="fold"><summary>Score this take against the others</summary>
+          <p>Use 1 (hard to follow), 3 (usable) or 5 (effortless), with 2 and 4 between. First try to repeat the demand without reading. Can you hear where the speaker changes tack? Does it sound addressed to people who might disagree? No take starts with a score.</p>
+          <form id="score-form" class="toolbar"><label>Words clear <select id="score-clear" required></select></label><label>Turn audible <select id="score-turn" required></select></label>
+            <label>Fits the floor <select id="score-fit" required></select></label><button class="secondary" id="save-score" disabled>Record rating</button></form>
+          <div class="scroll"><table><caption>Your listening sheet · this page only; no upload or names</caption><thead><tr><th>Passage / take</th><th>Clear</th><th>Turn</th><th>Fit</th></tr></thead><tbody id="lab-scores"></tbody></table></div>
+        </details>
+      </div>
+    </section>
+    <section id="scripts"><div class="kicker">02 / Three uses of the rostra</div><h2>Choose the form of the argument.</h2>
+      <div class="scroll"><table class="decision-table"><caption>Original English examples for a late-Republic-inspired public hearing</caption>
+        <thead><tr><th>When to use it</th><th>Line and delivery</th></tr></thead><tbody>
+          <tr><th scope="row"><a href="?passage=case-1&amp;take=zira#audition">Opening the floor</a></th><td>“The holder shows us a seal. The steward shows us an empty cup.” Balance the two clauses. Give both claimants a hearing before asking who must wait.</td></tr>
+          <tr><th scope="row"><a href="?passage=case-3&amp;take=mark#audition">Answering an opponent</a></th><td>“You say the harvest is ample. I grant you the count. Now bring this assembly the receipt from the kitchen.” Take a longer breath after the concession. The new evidence, not a louder voice, makes the rebuttal.</td></tr>
+          <tr><th scope="row"><a href="?passage=seat-7&amp;take=zira#audition">Moving a decision</a></th><td>“Shall one supper be counted twice? Release the grain, or strike the second meal from the roll.” Ask the short question briskly. Slow down on the two alternatives so the clerk could record the choice.</td></tr>
+        </tbody></table></div>
+      <p>The historical reference is the <i>contio</i>, a public address before listeners, not a claim that a Roman meeting used these voting rules. We borrow direct address, balanced contrasts, concession and rebuttal; we do not reconstruct Latin pronunciation or put modern agencies in ancient Rome. No “thee,” mock accent, shouting loop, or imitation of a historical or living person. Women and men speak with the same authority in this fictional assembly. <a href="https://academic.oup.com/book/8010">Historical reading: Community and Communication: Oratory and Politics in Republican Rome</a>.</p>
+    </section>
+    <section id="cost"><div class="kicker">03 / Casting and cost</div><h2>Render once. Listen many times.</h2>
+      <p><b>Ship for the first pilot:</b> the two generic Windows voices, <b>Microsoft Zira</b> (female) and <b>Microsoft Mark</b> (male), with explicit pauses. They are inexpensive stock voices, not a claim of neural or human fidelity. The forum alternates by seat; <a href="admin.html#hearing-settings">Setup → Forum delivery</a> can use either voice for every delegation or restore the original. Gender is a casting choice, not a proxy for status or temperament.</p>
+      <div class="scroll"><table class="decision-table"><caption>Different denominators: one-time preparation, cold download and marginal replay</caption>
+        <thead><tr><th>Option</th><th>What the classroom pays for</th></tr></thead><tbody>
+          <tr><th scope="row">Original recording</th><td>No paid synthesis API. First use loads one 1,047,423-byte bank containing the original twelve clips. The player decodes only the requested clips. Retained unchanged so the original delivery and cost remain auditable.</td></tr>
+          <tr><th scope="row">Paced Mark / Zira</th><td>Local synthesis once during preparation; no provider fee, voice SDK or model download on the student's device. First use loads only the selected round and seat in the chosen voice; repeat use reuses loaded clips. An entire offline download is larger, not smaller. Rates of speech and explicit breaks are encoded in the audio, not dependent on browser SSML support.<p id="lab-footprint"></p></td></tr>
+          <tr><th scope="row">Higher-fidelity challenger</th><td>If both local takes still sound mechanical, audition <b>en-US-JennyNeural</b> (female) and <b>en-US-GuyNeural</b> (male) in the <a href="https://speech.microsoft.com/portal/voicegallery">Azure Voice Gallery</a>. Use <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-audio-content-creation">Audio Content Creation</a> to render the same public script once and export audio. These voices are recommendations, not recordings supplied here. Synthesis may be billed; exporting once avoids a synthesis call per play.</td></tr>
+        </tbody></table></div>
+      <details class="fold"><summary>Price and stage a neural-voice trial</summary>
+        <p>Use a current regional <a href="https://azure.microsoft.com/en-us/pricing/details/speech/">price per million billable characters</a>. No rate, free tier or vendor bill is assumed here. The estimate uses plain spoken characters, including punctuation and spaces; provider rules, retries, free allowances, hosting and editing can change the total. Do not mix this estimate with the <a href="methods.html">development inference ledger</a>.</p>
+        <div class="toolbar"><label>USD per million characters <input id="lab-rate" type="number" min="0" step="any" placeholder="Your quoted rate"></label>
+          <label>Export SSML for <select id="lab-neural"><option>en-US-JennyNeural</option><option>en-US-GuyNeural</option></select></label></div>
+        <p id="lab-estimate" role="status"></p><pre id="lab-ssml" aria-label="Copyable candidate SSML"></pre><a id="lab-download" hidden>Download this SSML</a>
+        <p><a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup-voice">SSML voice and prosody reference</a> · <a href="https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support">Voice availability</a>. The example is text for a producer to copy; this page never calls Azure.</p>
+        <label>Bring back a recording of the selected script <input id="lab-import" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4"></label>
+        <p>Select your exported take to compare it in the same player and score sheet. It stays on this device; changing passage drops it. Use only material you are entitled to play.</p>
+      </details>
+      <aside class="counter"><span class="kicker">Adoption test</span><p>Have two listeners on the classroom speaker, not just headphones, name the concession and the proposed action. Keep the lighter local take if they can do both and prefer it to the control. If not, compare the pre-rendered neural pair on the same words before increasing the production budget.</p></aside>
+    </section>
+  </article>
+</main><footer><div class="wrap"><b>EARTH TITANS</b><span>Authored testimony · local listening · no voice cloning</span></div></footer>
+</body></html>

@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
   const S=MeridianSetup,cfg=S.read(),$=id=>document.getElementById(id);
-  const groups={hearing:["earth","treasury","rule"],street:["visitors","seed","variance","event","reaction","bulletin"],energy:["wind","flow"],display:["camera","speed","lens"],touch:["touchDrag","streetDrag","cruise","doubleTap","sensitivity"]};
+  const groups={hearing:["earth","treasury","rule","voice"],street:["visitors","seed","variance","event","reaction","bulletin"],energy:["wind","flow"],display:["camera","speed","lens"],touch:["touchDrag","streetDrag","cruise","doubleTap","sensitivity"]};
   for(const [section,keys] of Object.entries(groups))for(const k of keys){
     const f=S.fields[k],label=document.createElement("label"),control=document.createElement(f.options?"select":"input");
     label.textContent=f.label;control.name=k;control.id=k;

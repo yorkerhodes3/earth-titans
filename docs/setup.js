@@ -8,6 +8,7 @@ const MeridianSetup=(()=>{
     wind:{label:"Wind speed (m/s)",min:0,max:12,step:.5,value:7},flow:{label:"Canal flow (m³/s)",min:0,max:1.5,step:.05,value:.45},
     bulletin:{label:"Opening stock bulletin",options:{partial:"One in three",counter:"Only at counter",universal:"Everyone"},value:"partial"},
     rule:{label:"Default allocation rule",options:{open:"Public dispatch first",executive:"Private reserves first"},value:"open"},
+    voice:{label:"Forum delivery",options:{cast:"Forum cast · alternate voices by seat",zira:"Zira · female advocate",mark:"Mark · male advocate",legacy:"Original neutral recording · cost control"},value:"cast"},
     earth:{label:"Starting Earth integrity",min:7,max:18,step:1,value:18},treasury:{label:"Starting treasury (credits)",min:0,max:24,step:1,value:8},
     camera:{label:"Opening camera",options:{promenade:"Market promenade",dollhouse:"Sky · dollhouse explorer",overlook:"Harbour overlook",forum:"Meridian floor",crowd:"Watch the gathering",square:"Square entrance · walk",walk:"Walk the streets",arcade:"North arcade · walk",mills:"Wind and canal works",wind:"Wind turbine close-up",wheel:"Waterwheel close-up",bay:"Receiving bay",follow:"Follow resident"},value:"promenade"},
     touchDrag:{label:"Above the city",options:{orbit:"1 finger orbits · 2 pan",pan:"1 finger pans · 2 orbit"},value:"orbit"},
