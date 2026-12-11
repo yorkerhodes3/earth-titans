@@ -57,7 +57,8 @@ class RenderAddresses {
             }
         }
         if (clips.Count != 27) throw new InvalidDataException("Expected two casts of twelve passages and three matched controls.");
-        Directory.CreateDirectory(args[0]);
+        // Wrap the approved MP3 without re-synthesis so the spatial player also works on file://.
+        clips.Add("archel-case-1", File.ReadAllBytes(Path.Combine(args[0], "archel-case-1.mp3")));
         var utf8 = new UTF8Encoding(false);
         var sizes = new List<string>();
         foreach (var clip in clips) {

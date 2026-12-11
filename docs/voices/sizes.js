@@ -26,5 +26,6 @@ globalThis.MeridianVoiceSizes={
 "zira-seat-7":112405,
 "mark-seat-8":102037,
 "zira-seat-8":109333,
+"archel-case-1":291047,
 "legacy":1047423
 };

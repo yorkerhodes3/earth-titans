@@ -85,7 +85,7 @@ const MeridianSound=(()=>{
           if(i===segments.length){speaking=false;onEnd();return;}
           const voice=engine.createBufferSource();voice.buffer=buffers[i];voice.connect(speechGain);
           line=voice;voice.onended=()=>{voice.disconnect();if(line===voice)line=null;play(i+1);};
-          onLine(segments[i].text);voice.start();
+          onLine(segments[i]);voice.start();
         }
         play(0);
       }catch(e){if(id===serial){stopAddress();throw e;}}

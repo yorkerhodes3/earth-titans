@@ -54,6 +54,7 @@ const MeridianAddresses=(()=>{
   function segment(key,take){
     const p=passages[key];if(!p)throw Error("Unknown forum passage.");
     if(take==="legacy")return {key,text:p.original};
+    if(take==="archel"&&key==="case-1")return {key:"archel-case-1",text:p.text,narrator:"Archel"};
     if(take==="zira-original"&&key==="case-1")return {key:"zira-case-1-original",text:p.original};
     const plain=take.endsWith("-plain"),voice=plain?take.slice(0,-6):take;
     if(!Object.hasOwn(voices,voice)||(plain&&key!=="case-1"))throw Error("No recording for that delivery.");
@@ -62,12 +63,12 @@ const MeridianAddresses=(()=>{
   function address(round,seat,cast="cast"){
     if(!Number.isInteger(round)||!caseLines[round]||!Number.isInteger(seat)||!seatLines[seat])return null;
     const take=cast==="cast"?(seat%2?"mark":"zira"):cast;
-    return [segment(`case-${round+1}`,take),segment(`seat-${seat+1}`,take)];
+    return [segment(`case-${round+1}`,cast==="cast"&&round===0?"archel":take),segment(`seat-${seat+1}`,take)];
   }
   const pending=new Map();
   function recording(key){
     const legacy=/^(case-[1-4]|seat-[1-8])$/.test(key);
-    if(!legacy&&!/^(?:(?:mark|zira)-(?:case-[1-4]|seat-[1-8]|case-1-plain)|zira-case-1-original)$/.test(key))throw Error("Unknown recording key.");
+    if(!legacy&&!/^(?:(?:mark|zira)-(?:case-[1-4]|seat-[1-8]|case-1-plain)|zira-case-1-original|archel-case-1)$/.test(key))throw Error("Unknown recording key.");
     const file=legacy?"voice-bank.js":`voices/${key}.js`;
     if(!pending.has(file)){
       pending.set(file,new Promise((resolve,reject)=>{
