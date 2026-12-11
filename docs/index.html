@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="meridian.css">
   <script defer src="data.js"></script><script defer src="engine.js"></script>
   <script defer src="setup.js"></script><script defer src="district.js"></script><script defer src="town.js"></script><script defer src="residents.js"></script><script defer src="crowd.js"></script><script defer src="street-audio.js"></script><script defer src="meridian-cloth.js"></script><script defer src="meridian-art.js"></script><script defer src="meridian-camera.js"></script><script defer src="meridian-live.js"></script><script defer src="floor.js"></script>
+  <script defer src="street-lines.js"></script>
   <script defer src="explore.js"></script><script defer src="addresses.js"></script><script defer src="board.js"></script><script defer src="app.js"></script>
 </head>
 <body>
@@ -46,6 +47,7 @@
             <div class="city-enter"><button id="scene-full" aria-pressed="false">Full screen</button><button id="sky-view">Dollhouse</button><button id="enter-walk">Street level</button><button id="enter-benches">Square &amp; benches</button></div>
             <div class="scene-zoom" aria-label="Camera zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
             <p id="spoken-caption" class="spoken-caption" hidden></p>
+            <p id="street-caption" class="spoken-caption" hidden></p>
             <div class="city-caption"><span id="city-location">Meridian Basin · South Quay</span><time id="street-clock">00:00</time></div>
             <span id="city-tag" hidden></span><p id="city-error" role="alert" hidden></p>
           </div>
@@ -61,7 +63,7 @@
           <p id="city-receipt"></p>
           <details class="city-study"><summary>Town life · call a crowd</summary><label>Occasion <select id="crowd-call"></select></label> <button id="call-event">Call / disperse</button> <button id="watch-event">Watch gathering ↑</button><p id="event-read"></p>
             <label>Audience response <select id="crowd-reaction"></select></label><p id="reaction-read"></p><small>Illustrative stage direction, not a vote or a measure of public opinion.</small></details>
-          <div class="city-study"><button id="street-sound" aria-pressed="false">Enable spatial sound</button> <span id="street-audio-note" role="status">Optional · spoken demo testimony and wordless crowd cues.</span></div>
+          <div class="city-study"><button id="street-sound" aria-pressed="false">Enable spatial sound</button> <span id="street-audio-note" role="status">Optional · hear nearby street conversations and forum testimony.</span> <a href="forum-recordings.html#street-scripts">Street scripts and casting</a></div>
           <div class="power-lab"><div><span class="technical">District generation</span><button id="view-mills">View mills ↗</button></div><dl><div><dt><button id="view-wind">Two wind rotors ↗</button></dt><dd id="wind-read"></dd></div><div><dt><button id="view-wheel">Canal waterwheel ↗</button></dt><dd id="hydro-read"></dd></div></dl><small id="site-inputs"></small><small>Modeled electrical output · energy since street replay, not guaranteed game lots.</small></div>
           <details class="city-study"><summary>Street experiment · does information create access?</summary><label>Who sees opening stock? <select id="city-bulletin"><option value="partial">One in three</option><option value="counter">Only at the counter</option><option value="universal">Every resident</option></select></label> <button id="run-trial">Compare both extremes</button><p id="trial-output" aria-live="polite"></p></details>
         </div>

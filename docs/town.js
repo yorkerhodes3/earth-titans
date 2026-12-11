@@ -17,6 +17,13 @@ const MeridianTown=(()=>{
     [["Eni","courier","woman"]],[["Jules","dog walker","man"],["Moss","Jules' dog","dog"]],
     [["Tali","apprentice","woman"]]
   ];
+  function browsingStall(w,a){
+    const g=w.groups[a.group];
+    if(w.closed||w.event!=="none"||a.moving||!g?.gathered||!["woman","man"].includes(a.kind)||![12,17].includes(g.goal))return null;
+    let best=null,reach=4.5;
+    D.vendors.forEach(([x,z],i)=>{const d=Math.hypot(a.x-x,a.z-z);if(d<=reach){reach=d;best=i;}});
+    return best;
+  }
   function populate(w,count){
     w.groups=[];w.town=[];let humans=0;
     for(let i=0;humans<count;i++){
@@ -88,6 +95,6 @@ const MeridianTown=(()=>{
       }
     }
   }
-  return {events,populate,setEvent,step};
+  return {events,populate,setEvent,step,browsingStall};
 })();
 if(typeof module!=="undefined")module.exports=MeridianTown;

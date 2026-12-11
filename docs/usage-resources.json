@@ -1,0 +1,73 @@
+{
+  "repository": "yorkerhodes3/earth-titans",
+  "release": "5d99150b3962ee861165b3fb52d6ebf408dc0b19",
+  "usage_calc_revision": "0bba3cb28e3e581cc8467443a47ac40515c111c0",
+  "provider": "copilot",
+  "record_unit": "model_request",
+  "resource_coverage": {
+    "eligible_records": 228,
+    "excluded_records": 0
+  },
+  "resources": {
+    "requests": 228,
+    "measured": false,
+    "source": {
+      "title": "How much water and electricity does AI use?",
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use/",
+      "report_url": "https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf",
+      "published": "2026-12-09",
+      "study_period": "2026-07",
+      "population": "ChatGPT and Codex queries; just over a quarter of OpenAI's inference capacity sampled."
+    },
+    "scenarios": [
+      {
+        "statistic": "mean",
+        "label": "Mean (query-mix extrapolation)",
+        "electricity_wh_per_query": 2.9,
+        "data_center_water_ml_per_query": 0.97,
+        "electricity_water_ml_per_query_us": 11.0,
+        "electricity_kwh": 0.6612,
+        "data_center_water_l": 0.22116,
+        "electricity_water_l_us": 2.508
+      },
+      {
+        "statistic": "median",
+        "label": "Median per-query scenario",
+        "electricity_wh_per_query": 0.33,
+        "data_center_water_ml_per_query": 0.002,
+        "electricity_water_ml_per_query_us": 0.91,
+        "electricity_kwh": 0.07524,
+        "data_center_water_l": 0.000456,
+        "electricity_water_l_us": 0.20748
+      },
+      {
+        "statistic": "p90",
+        "label": "90th-percentile per-query scenario",
+        "electricity_wh_per_query": 2.7,
+        "data_center_water_ml_per_query": 1.0,
+        "electricity_water_ml_per_query_us": 11.0,
+        "electricity_kwh": 0.6156,
+        "data_center_water_l": 0.228,
+        "electricity_water_l_us": 2.508
+      }
+    ],
+    "providers": [
+      {
+        "provider": "OpenAI",
+        "requests": 228,
+        "intensity_multiplier": 1.0,
+        "measured": false,
+        "electricity_kwh": 0.6612,
+        "data_center_water_l": 0.22116,
+        "electricity_water_l_us": 2.508
+      }
+    ],
+    "assumptions": [
+      "ESTIMATE, NOT MEASURED. One ledger model request is treated as one OpenAI study query. The study instead counts a user request and all steps needed to answer it, so an agent's many model requests are not equivalent units. No query-level grouping is available here.",
+      "The mean extrapolates only if the workload matches the sampled query mix. Median and p90 products are per-query scenarios, NOT the median or p90 of total consumption, bounds, or confidence intervals. Each metric's percentile is separate, not one query.",
+      "Every model family uses the same 1x OpenAI intensity assumption, including OpenAI models used through Copilot. Other providers are conditional proxies, not measured comparisons. Model names infer publishers, not serving infrastructure. Tokens, prices, caching, and model size do not determine energy here.",
+      "Electricity and data-center water cover sampled global sites; electricity-generation water is U.S.-only. Water columns remain separate and must not be added into a global water total.",
+      "The July 2026 snapshot excludes API traffic, training, data-center construction, and chip manufacturing. Applying it to Copilot or other products is extrapolation, not a lifecycle footprint."
+    ]
+  }
+}

@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "d688a913d298cec5cca722d73c328f756b3dd685"
+PIN = "0bba3cb28e3e581cc8467443a47ac40515c111c0"
 NAMES = {"input": "Fresh input", "cache_read": "Cache reads", "cache_write": "Cache writes", "output": "Output"}
 
 
@@ -62,7 +62,21 @@ def verify_ledger(d, db):
               f"{span(windows) - wall:.1f} residual seconds (not observed labor).")
 
 
-def render(d):
+def resource_report(d):
+    from usagecalc.energy import resource_consumption
+    require((d["provider"], d["record_unit"]) == ("copilot", "model_request")
+            and d["coverage"]["models"] == 1, "Expected the single-model Copilot request receipt.")
+    m = d["model"]
+    resources = resource_consumption([{"model": m["id"], "requests": m["requests"]}])
+    return {
+        "repository": d["repository"], "release": d["release"], "usage_calc_revision": PIN,
+        "provider": d["provider"], "record_unit": d["record_unit"],
+        "resource_coverage": {"eligible_records": resources["requests"], "excluded_records": 0},
+        "resources": resources,
+    }
+
+
+def render(d, resources):
     from usagecalc.store import NANO_PER_AIU, usd
     from usagecalc.energy import energy
     m, groups, turns = d["model"], d["rate_groups"], d["turns"]
@@ -124,6 +138,14 @@ def render(d):
                  for i in d["initiators"]]
     scenarios = energy(n)["scenarios"]
     energy_rows = [tr(escape(r["scenario"]), f'{r["wh_per_request"]:.2f}', f'{r["kwh"]:.3f}') for r in scenarios]
+    study = resources["source"]
+    resource_rows = [
+        tr(escape(row["label"]),
+           f'{row["electricity_kwh"]:g}<small>{row["electricity_wh_per_query"]:g} Wh/query</small>',
+           f'{row["data_center_water_l"]:g}<small>{row["data_center_water_ml_per_query"]:g} mL/query</small>',
+           f'{row["electricity_water_l_us"]:g}<small>{row["electricity_water_ml_per_query_us"]:g} mL/query</small>')
+        for row in resources["scenarios"]
+    ]
     interval = (datetime.fromisoformat(d["last_completion_utc"].replace("Z", "+00:00"))
                 - datetime.fromisoformat(d["first_completion_utc"].replace("Z", "+00:00")))
     fields = {
@@ -143,6 +165,10 @@ def render(d):
         "days": "".join(day_rows), "initiators": "".join(initiated),
         "counterfactual": money(uncached), "ratio": f"{uncached / nano:.2f}",
         "energy": "".join(energy_rows), "wh_low": f'{n * scenarios[0]["wh_per_request"]:.2f}',
+        "resource_rows": "".join(resource_rows), "resource_requests": str(resources["requests"]),
+        "study_title": escape(study["title"]), "study_url": escape(study["url"]),
+        "study_pdf": escape(study["report_url"]), "study_date": escape(study["published"]),
+        "family": escape(resources["providers"][0]["provider"]), "pin": PIN,
         "wh_high": f'{n * scenarios[-1]["wh_per_request"]:.2f}', "turn_count": str(len(turns)),
         "commits": str(d["output_at_release"]["commits"]), "files": str(d["output_at_release"]["tracked_files"]),
     }
@@ -154,7 +180,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--usage-calc", type=Path, required=True, help=f"Upstream checkout at {PIN}")
     parser.add_argument("--verify-ledger", type=Path, metavar="DB", help="Optional owner-run strict audit; never publishes raw data")
-    parser.add_argument("--check", action="store_true", help="Fail if the published HTML is not the rendered receipt")
+    parser.add_argument("--check", action="store_true", help="Fail if the published pages or resource estimates are stale")
     args = parser.parse_args()
     root = args.usage_calc.resolve()
     sha = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
@@ -163,13 +189,16 @@ if __name__ == "__main__":
     sys.path.insert(0, str(root))
     if args.verify_ledger:
         verify_ledger(receipt, args.verify_ledger)
-    page = render(receipt)
+    report = resource_report(receipt)
+    page = render(receipt, report["resources"])
     # Keep old receipt URLs and fragments readable on Pages and file:// without a script or redirect.
-    for filename in ("methods.html", "ai-usage.html"):
+    for filename, content in (("methods.html", page), ("ai-usage.html", page),
+                              ("usage-resources.json", json.dumps(report, indent=2, ensure_ascii=False) + "\n")):
         target = ROOT / "docs" / filename
         if args.check:
-            require(target.read_text(encoding="utf-8") == page, f"{filename} is stale.")
+            require(target.read_text(encoding="utf-8") == content, f"{filename} is stale.")
         else:
             with target.open("w", encoding="utf-8", newline="\n") as out:
-                out.write(page)
-    print(f"Verified {receipt['model']['requests']} requests against rate, turn and initiator totals.")
+                out.write(content)
+    print(f"Verified {receipt['model']['requests']} ledger requests; applied the OpenAI resource proxy to "
+          f"{report['resource_coverage']['eligible_records']} of them.")

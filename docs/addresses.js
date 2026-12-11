@@ -66,10 +66,7 @@ const MeridianAddresses=(()=>{
     return [segment(`case-${round+1}`,cast==="cast"&&round===0?"archel":take),segment(`seat-${seat+1}`,take)];
   }
   const pending=new Map();
-  function recording(key){
-    const legacy=/^(case-[1-4]|seat-[1-8])$/.test(key);
-    if(!legacy&&!/^(?:(?:mark|zira)-(?:case-[1-4]|seat-[1-8]|case-1-plain)|zira-case-1-original|archel-case-1)$/.test(key))throw Error("Unknown recording key.");
-    const file=legacy?"voice-bank.js":`voices/${key}.js`;
+  function loadBank(file){
     if(!pending.has(file)){
       pending.set(file,new Promise((resolve,reject)=>{
         const script=document.createElement("script");script.src=file;
@@ -78,11 +75,17 @@ const MeridianAddresses=(()=>{
         document.head.append(script);
       }));
     }
-    return pending.get(file).then(()=>{
+    return pending.get(file);
+  }
+  function recording(key){
+    const legacy=/^(case-[1-4]|seat-[1-8])$/.test(key);
+    if(!legacy&&!/^(?:(?:mark|zira)-(?:case-[1-4]|seat-[1-8]|case-1-plain)|zira-case-1-original|archel-case-1)$/.test(key))throw Error("Unknown recording key.");
+    const file=legacy?"voice-bank.js":`voices/${key}.js`;
+    return loadBank(file).then(()=>{
       const bytes=(legacy?globalThis.MeridianVoiceBank:globalThis.MeridianForumTakes)?.[key];
       if(!bytes)throw Error(`Missing audio: ${key}.`);return bytes;
     });
   }
-  return {passages,beats,voices,ssml,segment,address,recording};
+  return {passages,beats,voices,ssml,segment,address,recording,loadBank};
 })();
 if(typeof module!=="undefined")module.exports=MeridianAddresses;

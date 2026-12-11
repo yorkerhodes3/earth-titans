@@ -8,7 +8,7 @@ const MeridianSound=(()=>{
   }
   // Pitch, glide, first/second formants, syllable length and onset times.
   const voices={
-    talk:[156,-.12,470,1540,.16,[0,.19,.38]],
+    talk:[156,-.12,470,1540,.16,[0,.19,.38]],giggle:[289,.13,670,1870,.15,[0,.19,.39]],
     anger:[106,-.20,640,1230,.23,[0,.28]],groans:[125,-.40,360,890,.68,[0,.09]],
     taunting:[185,.23,640,1590,.17,[0,.22,.53]],heckling:[155,-.15,740,1430,.21,[0,.27,.54]],
     joy:[204,.37,620,1130,.38,[0,.18,.47]]
@@ -39,6 +39,7 @@ const MeridianSound=(()=>{
   }
   function sceneSound(){
     let ctx=null,master=null,speechGain,speechPan,line=null,serial=0,speaking=false;
+    let streetGain,streetPan,streetVoice=null,streetTurn=null;
     const clips=new Map(),buses=new Map();
     async function enable(){
       const Context=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -48,6 +49,8 @@ const MeridianSound=(()=>{
       master=ctx.createGain();master.gain.value=.26;master.connect(ctx.destination);
       speechGain=ctx.createGain();speechPan=ctx.createStereoPanner();
       speechGain.connect(speechPan);speechPan.connect(ctx.destination);
+      streetGain=ctx.createGain();streetPan=ctx.createStereoPanner();
+      streetGain.connect(streetPan);streetPan.connect(ctx.destination);
       await ctx.resume();
       if(ctx.state!=="running")throw Error("The browser did not grant audio playback.");
     }
@@ -56,7 +59,11 @@ const MeridianSound=(()=>{
       if(bus.voice){bus.voice.stop(ctx.currentTime+.04);bus.voice=null;}
       bus.next=0;
     }
-    function quiet(){if(ctx)for(const bus of buses.values())mute(bus);}
+    function stopStreet(){
+      streetTurn=null;
+      if(streetVoice){streetVoice.onended=null;streetVoice.stop();streetVoice.disconnect();streetVoice=null;}
+    }
+    function quiet(){stopStreet();if(ctx)for(const bus of buses.values())mute(bus);}
     function stopAddress(){
       serial++;speaking=false;
       if(line){line.onended=null;line.stop();line.disconnect();line=null;}
@@ -69,7 +76,7 @@ const MeridianSound=(()=>{
     }
     async function address(segments,onLine,onEnd){
       if(!ctx||ctx.state!=="running")throw Error("Audio output is not available.");
-      stopAddress();speaking=true;const id=serial,engine=ctx;
+      stopStreet();stopAddress();speaking=true;const id=serial,engine=ctx;
       try{
         const buffers=await Promise.all(segments.map(async({key})=>{
           if(!clips.has(key)){
@@ -94,8 +101,33 @@ const MeridianSound=(()=>{
       if(!ctx)return;
       quiet();stopAddress();const old=ctx;ctx=null;master=null;buses.clear();clips.clear();await old.close();
     }
-    function update(camera,scene){
+    async function playStreet(turn,camera,onError){
+      if(!turn||speaking){stopStreet();return;}
+      const {line:part,actor,token}=turn,engine=ctx;
+      const pos=[actor.x,MeridianDistrict.terrain(actor.x,actor.z)+(actor.kind==="child"?1:1.55),actor.z],mix=spatial(camera,pos);
+      streetGain.gain.setTargetAtTime(mix.gain*.76,ctx.currentTime,.045);
+      streetPan.pan.setTargetAtTime(mix.pan,ctx.currentTime,.045);
+      if(streetTurn?.token===token)return;
+      stopStreet();streetTurn=turn;
+      const key=`${actor.kind}-${part.id}`;
+      try{
+        if(!clips.has(key)){
+          if(part.cue)clips.set(key,cue(engine,part.cue));
+          else{
+            await MeridianAddresses.loadBank(`voices/street-${actor.kind}.js`);
+            if(streetTurn!==turn)return;
+            const encoded=globalThis.MeridianStreetTakes?.[key];if(!encoded)throw Error(`Missing street recording: ${key}`);
+            const decoded=await engine.decodeAudioData(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer);
+            if(streetTurn!==turn)return;clips.set(key,decoded);
+          }
+        }
+        const src=engine.createBufferSource();src.buffer=clips.get(key);src.connect(streetGain);
+        streetVoice=src;src.onended=()=>{src.disconnect();if(src===streetVoice)streetVoice=null;};src.start();
+      }catch(e){if(streetTurn===turn)onError(`Street audio unavailable: ${e.message} Street captions remain available.`);}
+    }
+    function update(camera,scene,onError){
       if(!ctx||ctx.state!=="running")return;
+      playStreet(scene.utterance,camera,onError);
       const heard=new Set(),now=ctx.currentTime;
       function emit(key,kind,pos,level,cadence){
         const mix=spatial(camera,pos);if(!mix.gain)return;
@@ -117,7 +149,7 @@ const MeridianSound=(()=>{
         emit(s.kind,s.kind,[s.x,MeridianDistrict.terrain(s.x,s.z)+1.4,s.z],.38+.10*Math.min(4,s.count),1.04);
       let closest=null,dist=Infinity;
       for(const a of scene.talkers){const d=Math.hypot(a.x-camera.eye[0],a.z-camera.eye[2]);if(d<dist){dist=d;closest=a;}}
-      if(closest)emit("neighbors","talk",[closest.x,MeridianDistrict.terrain(closest.x,closest.z)+1.5,closest.z],.36,1.8);
+      if(closest&&!scene.utterance&&!speaking)emit("neighbors","talk",[closest.x,MeridianDistrict.terrain(closest.x,closest.z)+1.5,closest.z],.36,1.8);
       for(const [key,b] of buses)if(!heard.has(key)&&(b.voice||b.next))mute(b);
     }
     return {enable,disable,quiet,update,address,stopAddress,positionAddress,get speaking(){return speaking;},get enabled(){return ctx!==null;}};

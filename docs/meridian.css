@@ -38,4 +38,4 @@ body.scene-open{overflow:hidden}.city-stage.diorama{background:radial-gradient(e
 #walk-ring::after{content:"";position:absolute;inset:2px 0 auto;margin:auto;width:8px;height:8px;border-radius:50%;background:#edffbb;box-shadow:0 0 0 1px #14352d;transform:translateX(var(--steer,0px))}
 #walk-cruise[aria-pressed="true"]{background:#e3f7ac;color:#15352d}
 @media(pointer:coarse){#walk-keys button{min-height:44px}}
-.street-evidence a{color:var(--lime);font-size:.81rem}
+.street-evidence a,.city-study a{color:var(--lime);font-size:.81rem}

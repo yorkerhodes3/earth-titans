@@ -33,8 +33,8 @@ const MeridianCrowd=(()=>{
       if(a.id>b.id||nearest.get(b)!==a)continue;
       const first=Math.floor((time+(a.id+b.id)%5)/3.2)%2===0;
       const yaw=Math.atan2(b.x-a.x,b.z-a.z);
-      poses.set(a.id,{kind:first?"talk":"listen",heading:yaw,partner:b.name});
-      poses.set(b.id,{kind:first?"listen":"talk",heading:yaw+Math.PI,partner:a.name});
+      poses.set(a.id,{kind:first?"talk":"listen",heading:yaw,partner:b.name,partnerId:b.id});
+      poses.set(b.id,{kind:first?"listen":"talk",heading:yaw+Math.PI,partner:a.name,partnerId:a.id});
       talkers.push(first?a:b);
     }
     return {poses,sources,talkers};

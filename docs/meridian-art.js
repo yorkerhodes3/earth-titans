@@ -314,7 +314,10 @@ const MeridianArt = (() => {
       const slack=hand.map((v,i)=>(v+collar[i])*.5-(i===1?.12:0));
       m.beam(hand,slack,.015,wood);m.beam(slack,collar,.015,wood);
     }
-    MeridianDistrict.vendors.forEach(([x,z],i)=>person(m,x,.05,z,i+11,.13*Math.sin(stageTime*.49+i),0,false,banners[i],false,true,-1,i%2?"man":"woman","talk",stageTime));
+    MeridianStreetLines.sellers.forEach((v,i)=>{
+      const pose=social.poses.get(v.id);
+      person(m,v.x,.05,v.z,i+11,pose?.heading??.13*Math.sin(stageTime*.49+i),0,false,banners[i],false,true,-1,v.kind,pose?.kind||"talk",stageTime);
+    });
     for(let i=0;i<8;i++){
       const active=i===speaker, side=i%2?1:-1;
       person(m,active?0:side*(4.35+Math.floor(i/4)*1.36),active?.94:1.32+Math.floor(i/4)*.34,

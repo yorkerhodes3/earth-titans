@@ -18,6 +18,16 @@ function openMeridian(config) {
   const sound=MeridianSound.sceneSound();
   const chamberCamera=cameras.basis([3.5,2.95,-3.9],[0,2.0,-13.1]);
   let autoAddress=false,lastAddress="",speechError="",caption="",soundBusy=false;
+  let streetDirector,streetTurn=null,streetAt=-1;
+  function clearStreet(){streetDirector?.cancel();streetTurn=null;streetAt=-1;$("street-caption").hidden=true;}
+  function stageStreet(cityOn,live){
+    const tag=$("street-caption");
+    if(!cityOn||!live||sound.speaking||caption){clearStreet();return;}
+    if(stageTime-streetAt>=.15||streetAt<0){streetTurn=streetDirector.step(w,social,pose().eye,stageTime);streetAt=stageTime;}
+    social.utterance=streetTurn;MeridianStreetLines.stage(streetTurn,social.poses);
+    tag.hidden=!streetTurn;
+    if(streetTurn){const text=`${streetTurn.actor.name}: ${streetTurn.line.text}`;if(tag.textContent!==text)tag.textContent=text;}
+  }
   const fixed=1/20;
   function updateReadout(){
     if(!w)return;
@@ -27,7 +37,7 @@ function openMeridian(config) {
     const g=w.groups[a.group];
     $("resident-read").textContent=g?`${a.name}, ${a.job} · ${g.members.map(m=>m.name).join(" + ")} · ${w.closed?"Settlement halted":`${g.gathered?"Stopped":"Heading out"}: ${g.label}`}.`:`${a.name}, ${a.job.toLowerCase()} · ${states[a.state]}. ${a.reason}`;
     const acting=social.poses.get(a.id);
-    if(acting)$("resident-read").textContent+=acting.partner?` ${acting.kind==="talk"?"Speaking to":"Listening to"} ${acting.partner}.`:` Audience: ${acting.kind}.`;
+    if(acting)$("resident-read").textContent+=acting.partner?` ${acting.kind==="joy"?"Laughing with":acting.kind==="talk"?"Speaking to":"Listening to"} ${acting.partner}.`:` Audience: ${acting.kind}.`;
     $("event-read").textContent=w.event==="none"?"No call active · households are on their own itineraries.":`${T.events[w.event].label} · ${w.groups.filter(g=>g.gathered).length}/${w.groups.length} households gathered · ${Math.max(0,Math.ceil(w.eventEnd-w.time))} s to dispersal.`;
     $("watch-event").disabled=w.closed||w.event==="none";
     $("reaction-read").textContent=w.closed?"The assembly is halted.":social.sources.size?`On site: ${[...social.sources.values()].map(s=>`${s.kind} (${s.count})`).join(" · ")}.`:
@@ -120,12 +130,13 @@ function openMeridian(config) {
       dirty=true;
     }
     social=MeridianCrowd.observe(w,reaction,stageTime);
+    stageStreet(cityOn,live);
     if(cityOn&&dirty&&(now-painted>=(renderer.backend==="WebGL"?32:85)||paused)){paint();painted=now;}
     if(galleryVisible&&gallery&&live&&now-galleryPainted>=100){drawChamber();galleryPainted=now;}
     if(sound.enabled&&now-lastMix>=75){
       const ear=cityOn?pose():chamberCamera;sound.positionAddress(ear);
       if(live){
-        sound.update(ear,social);
+        sound.update(ear,social,message=>{speechError=message;soundNote(message);});
         if(autoAddress&&speaker>=0&&lastAddress!==addressKey()&&MeridianSound.spatial(ear,[0,2.52,-12.3]).gain>.075)playAddress();
       }
       lastMix=now;
@@ -149,7 +160,7 @@ function openMeridian(config) {
   }
   function releaseContact(){advancing=false;drag=null;keys.clear();cancelTouches();}
   function release(){releaseContact();if(cruising)setCruise(false);}
-  function stop(){cancelAnimationFrame(frame);frame=0;last=null;release();sound.quiet();silenceAddress(true);}
+  function stop(){cancelAnimationFrame(frame);frame=0;last=null;release();clearStreet();sound.quiet();silenceAddress(true);}
   function visibilityChanged(){
     if(!active||!visible)release();
     if(document.hidden||(!(active&&visible)&&!galleryVisible))stop();else wake();
@@ -239,6 +250,7 @@ function openMeridian(config) {
     const r=choice==="actual"?actual:choice==="alternate"?alternate:choice==="example-reserve"?exampleReserve:exampleOpen;
     streetReport=r;
     w=streets.create(AtlasData.cases[index].demand,r.landed,r.next.end==="redline",$("city-bulletin").value,config);
+    streetDirector=MeridianStreetLines.director(config.seed);clearStreet();
     walker=null;if(mode==="walk")putWalker($("city-camera").value);
     cast=[...w.people,...w.town];$("crowd-call").value=config.event;
     $("trial-output").textContent="";
@@ -296,7 +308,7 @@ function openMeridian(config) {
   }
   async function playAddress(){
     const parts=MeridianAddresses.address(settings?.index,speaker,config.voice);if(!parts||w.closed)return;
-    lastAddress=addressKey();speechError="";caption="Loading demo testimony…";
+    clearStreet();lastAddress=addressKey();speechError="";caption="Loading demo testimony…";
     try {
       const playing=sound.address(parts,part=>{caption=`${part.narrator||AtlasData.roles[speaker].name}: ${part.text}`;syncSpeech();},()=>{caption="";syncSpeech();});
       syncSpeech();await playing;
@@ -347,7 +359,7 @@ function openMeridian(config) {
   N.fullView($("scene-view"),$("scene-full"),$("scene-dialog"),$("fullscreen-note"),()=>{release();wake();});
   $("city-camera").value=config.camera;$("walk-keys").hidden=mode!=="walk";
   $("city-speed").value=config.speed;$("city-bulletin").value=config.bulletin;
-  function changedAudience(){social=MeridianCrowd.observe(w,reaction,stageTime);sound.quiet();updateReadout();drawChamber();wake();}
+  function changedAudience(){clearStreet();social=MeridianCrowd.observe(w,reaction,stageTime);sound.quiet();updateReadout();drawChamber();wake();}
   $("call-event").onclick=()=>{T.setEvent(w,$("crowd-call").value);changedAudience();};
   $("crowd-reaction").onchange=e=>{reaction=e.target.value;changedAudience();};
   $("watch-event").onclick=()=>{selectMode("crowd");canvas.scrollIntoView({block:"center"});};
