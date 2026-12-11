@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a"><meta name="description" content="Where Earth Titans uses AI today, how to test a decision model, and how a low-cost live proxy could support an AI-driven assembly and city.">
+  <title>AI in Play · Methods · Earth Titans</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="usage.css">
+</head>
+<body>
+<a class="skip" href="#today">Skip to current uses</a>
+<header class="mast"><div class="wrap mast-in">
+  <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"> EARTH TITANS</a>
+  <nav aria-label="Assembly"><a href="index.html#board">City</a><a href="index.html#council">Debate</a><a href="index.html#guide">Field guide</a><a href="admin.html">Setup</a><a href="methods.html" aria-current="true">Methods</a></nav>
+  <span class="edition">Instructor field notes</span>
+</div></header>
+<main class="wrap audit">
+  <div class="hero"><div><div class="eyebrow"><span class="tick"></span> Meridian / Field notes</div><h1>Methods<span>.</span></h1></div></div>
+  <nav class="method-tabs" aria-label="Methods sections"><a href="methods.html">AI Usage</a><a href="ai-in-play.html" aria-current="page">AI in Play</a><a href="people-action.html">People Action</a><a href="forum-voices.html">Forum Voices</a></nav>
+  <article class="method-chapter" aria-labelledby="play-title">
+    <header class="chapter-intro"><h2 id="play-title">AI in Play</h2><p>A player can ask a model for an opening offer. Only a delegation can make that offer, and only the game rules can turn an order into a delivery.</p></header>
+    <nav class="contents" aria-label="AI in Play contents"><a href="#today">In use today</a><a href="#proxy">Where to configure the advisor</a><a href="#ideation">Ideation</a><a href="#ai-intensive">AI throughout a session</a></nav>
+
+    <section id="today"><div class="kicker">01 / In use today</div><h2>Which actions call a model?</h2>
+      <div class="scroll"><table class="decision-table"><caption>Current features and their limits</caption>
+        <thead><tr><th>Activity</th><th>What happens</th></tr></thead><tbody>
+          <tr><th scope="row">Ask proxy once<br><small>Live · optional</small></th><td>The negotiation coach asks for two sentences: one nonviolent opening offer and one question about fair access. The reply is labeled <b>unverified</b>. The player may adapt or ignore it; it cannot file an intervention, forecast, compact or order.</td></tr>
+          <tr><th scope="row">Mix an offline suggestion</th><td>The notebook draws from written offers, concessions and questions for the selected seat and case. This is a local prompt card, not a model response. It still works if the proxy is unavailable.</td></tr>
+          <tr><th scope="row">Hear a speaker or a merchant</th><td>Archel's supplied ElevenLabs recording and the synthesized rehearsal voices were prepared before play. The <a href="forum-voices.html#audition">listening desk</a> replays recordings; the <a href="people-action.html#reactions">street rules</a> choose authored lines when people meet. Neither makes a live speech or chat request. Generating a new take in an external studio is a separate production cost.</td></tr>
+          <tr><th scope="row">Run a round</th><td>People choose all eight orders. Local rules resolve queues, reserves, compacts, scores and the ecological redline. No AI controls a Titan, steers a walker or decides who won.</td></tr>
+          <tr><th scope="row">Build the demo</th><td><a href="methods.html#glance">AI Usage</a> documents measured Copilot development requests for a fixed release. It is not a meter for this class, the voice studio, or the instructor's proxy.</td></tr>
+        </tbody></table></div>
+      <h3 id="proxy">Where to configure the advisor</h3>
+      <ol class="method">
+        <li>In <a href="admin.html#setup-proxy">Setup → Optional trusted AI proxy origin</a>, enter the instructor-operated server's HTTPS origin, not a key. Choose <b>Apply &amp; return to game</b>. The origin stays in this tab, not in the shared setup link. Saving it sends no request.</li>
+        <li>On the debate floor, expand the <a href="index.html#negotiator">Negotiator's notebook</a>, choose a delegation, then expand <b>Ask an instructor-operated AI proxy</b> and click <b>Ask proxy once</b>. One click sends the public seat title, inspected case title and a fixed coaching question. It does not send student text, private briefs, draft orders or conversation history.</li>
+      </ol>
+      <p>The host supplies the proxy; none is provided by GitHub Pages. The operator manages provider credentials, model choice, access and spending limits on that server and may log requests. Methods documents these choices; it does not change them. Leave the origin blank and use offline cards for a class with no live AI calls.</p>
+    </section>
+
+    <section id="ideation"><div class="kicker">02 / Proposals · not implemented</div><h2>Ideation</h2>
+      <p>These are experiments for a future class, not settings unlocked by enabling the proxy. Each asks a different question about what authority to give a model.</p>
+      <h3 id="decision-model">1. A decision model the class can challenge</h3>
+      <p>Let the Food Commissioner compare two grain orders: <b>Dispatch</b> to supply kitchens now, or <b>Restore</b> to add capacity next round. The game engine would calculate the outcomes; an AI advisor could explain the trade-off and name an assumption that would reverse its recommendation. Students would choose the criteria and still file their own orders.</p>
+      <div class="scroll"><table class="decision-table"><caption>Worked rehearsal: round one, public dispatch first. Keep the other seven example orders and the signed grain compact fixed; change only the Food Commissioner's order.</caption>
+        <thead><tr><th>Food Commissioner</th><th>Public grain landed now</th><th>Grain slots added next round</th><th>Grain compact kept?</th></tr></thead>
+        <tbody><tr><th scope="row">Dispatch grain</th><td>2 lots</td><td>0</td><td>Yes</td></tr><tr><th scope="row">Restore grain capacity</th><td>1 lot</td><td>1</td><td>No</td></tr></tbody>
+      </table></div>
+      <p>Give each lot landed today two points and each added slot one: Dispatch ranks first, <b>4 to 3</b>. Reverse the weights and Restore ranks first, <b>3 to 2</b>. These are illustrative priorities, not the game's influence points. A slot is a chance to deliver later, not a meal delivered. If keeping the compact is non-negotiable, exclude Restore rather than letting a weight excuse the breach.</p>
+      <p><b>Pilot test:</b> report any scenario that hits the Earth floor (6 or below after gross draw, before repairs) as a shared loss; no score can outweigh it. In a live round, use public hypothetical orders, never another player's sealed draft. Have a second group reproduce the receipts and reverse the weights before trusting the explanation.</p>
+      <aside class="note" aria-labelledby="model-benefits"><h3 id="model-benefits">Why use a decision model here?</h3>
+        <p>Two groups can agree on every delivery and still choose different orders. The weights show <em>why</em>: they disagree about the value of a meal today versus capacity tomorrow, not about how many lots landed. A student can change one assumption, reproduce the ranking and see whether the recommendation survives. A fluent paragraph alone cannot show where it would reverse.</p>
+        <p>The class can also distinguish a preference from a promise: a higher score cannot make a broken compact acceptable if keeping it is a condition of the decision. Because the engine supplies the numbers, even a small language model can spend its turn explaining the losing option or asking whose interests the weights omit. The explanation is open to challenge without having to trust the model's arithmetic.</p>
+      </aside>
+      <h3 id="opponent">2. An automated opponent for a vacant seat</h3>
+      <p>Give a clearly labeled automated Executive Governor its own mandate, reserves and the same public hearing as the other seats. Have it propose one legal order and explain the condition under which it would release grain. Lock its choice before the simultaneous reveal; it may not inspect rivals' drafts or sign on their behalf. The instructor would review or take back the seat, and the engine alone would settle the round.</p>
+      <p><b>Pilot test:</b> replay the same cases against a simple reserve-first opponent. Can students negotiate a different, verifiable outcome, or does the AI merely give a more persuasive speech? If it times out or returns an illegal order, hand the seat back rather than silently making a move.</p>
+      <h3 id="npc">3. A vendor who can answer a follow-up</h3>
+      <p>Today's grain seller calls from a stall. A future visitor could ask, “If I see grain on the quay, has the school received it?” Give the vendor only the scene it can witness and the public receipt it is allowed to see. With no kitchen receipt, an appropriate answer is “I saw it unloaded. I cannot tell you it reached the school.” A noticeboard clerk could instead read an actual filed claim. Neither may invent stock, prices or votes, or turn the exchange into a sale.</p>
+      <p><b>Pilot test:</b> show the vendor a quay arrival, then a public granary receipt. Neither proves a meal reached a school. A model that claims otherwise fails the test, however convincing its delivery. Start with one player-selected question, not a model call for every passerby. On budget exhaustion or network failure, return to the existing scripted exchange.</p>
+
+      <section id="ai-intensive" aria-labelledby="intensive-title"><div class="kicker">Design study / Not available in the demo</div><h3 id="intensive-title">4. AI throughout a session: a second assembly and a city that answers back</h3>
+        <p>Imagine eight students governing one Meridian while eight AI delegations govern a second one from the same opening stocks and case deck. Neither assembly sees the other's sealed orders. By the heat round, one city may have a power reserve to release and the other only a promise. Students can investigate when their histories diverged, rather than asking a chatbot which assembly was “right.”</p>
+        <p><b>Operating assumption:</b> an instructor runs an open-source model on a shared machine, or routes requests to an inexpensive hosted model. No latest-generation frontier service is required. In this proposed mode, a bell, an offer, a resident encounter or a settlement can trigger work without a player pressing Ask. This would require new proxy and game logic; configuring today's advisor does not enable it.</p>
+
+        <ol class="method">
+          <li><b>Brief the seats, not just the room.</b> At the shock bell, generate short briefings from the same case facts. The Compute Chair gets a scheduling question about the single firm power slot; the Health Convenor gets a question about keeping the clinic cold. Each briefing names one fact, one inference and one receipt that could disprove the inference. Students can trade briefings in caucus to discover what their own neglected.</li>
+          <li><b>Let opponents initiate bargains.</b> An AI Trade Convenor could approach the Food Commissioner with a grain compact before either is asked for advice. The other seat can accept, decline or counter with a queue condition. Agents remember public promises and outcomes across rounds: a missed delivery can prompt a request for evidence of stock, not an accusation of bad faith. In the parallel assembly an authorized agent may sign for <em>its own</em> seat and submit its own legal order at the bell. In the student assembly a human seat's signature and order remain the student's.</li>
+          <li><b>Make the hearing respond to testimony.</b> When a delegate says “output rose, so the district ate better,” a hearing clerk can call a school buyer to ask how much grain left private storage. A finance correspondent and a rights observer could then write competing headlines from the same receipt. Have students strike any sentence that cannot be traced to a figure or identified as interpretation. The chair still decides who receives a speaking turn.</li>
+          <li><b>Give street characters errands as well as voices.</b> A baker short of grain might ask a neighbor to check the noticeboard. The neighbor can agree, walk there on the existing streets and return with the entry they actually saw. A visiting player could follow them or interview the quay steward instead. Let the model choose a permitted destination, partner and line; let the simulation determine arrival and what becomes observable. A conversation can change whom the baker trusts next round. It cannot deliver grain.</li>
+          <li><b>Let consequences shape the next briefing.</b> After a clinic power shortfall, an AI facilitator could select a clinic witness for the next hearing rather than play an unrelated speech. For a harder variant, let it choose one shock from an instructor-approved set, announce the changed capacity <em>before</em> orders, and give both assemblies the same shock for a fair comparison. Record the choice; never change the capacity after seeing who won.</li>
+          <li><b>Put both cities on trial in the debrief.</b> After reveal, students can ask the proxy to find a broken compact or an unfilled order in either city's public record and propose a rival explanation. Replay <em>that</em> round with its original opening state and orders, changing only the queue rule. The engine supplies the new receipts. Let the AI stage an interview between a reserve holder and a school buyer about the difference; students decide which claims the receipts support.</li>
+        </ol>
+        <details class="fold"><summary>How to afford frequent calls within a two-hour seminar</summary>
+          <p>Use one shared model in different roles, with a short input for each: that role's mandate, its permitted observations and the current decision. Batch public bulletins, reuse briefings until their facts change, and reserve individual calls for bids, replies or new evidence. Do not run a model on every animation frame or send the whole class transcript to each actor. Validate each proposed action against the seat's permissions and game rules before applying it; keep the accepted action with the round so a replay needs no new call.</p>
+          <p><b>Illustrative session budget, not a price quote:</b> allow 8 seat decisions, 4 bargaining replies, 4 street exchanges and 2 public briefs per round: 18 calls × 4 rounds = 72. A 96-call cap leaves 24 for preparation or debrief. Both cities and any retries share that cap; additional parallel runs need a separate allocation. With ceilings of 1,000 input and 150 output tokens per call, the full session fits within 96,000 input and 14,400 output tokens. Price those separately at the host's rates; a self-hosted run still costs machine time and electricity.</p>
+        </details>
+        <aside class="counter"><span class="kicker">First classroom trial</span><p>Start with the AI assembly making a sealed forecast and order for each seat. Before revealing either city's results, ask students to predict which one will leave a bay unserved and why. Compare their predictions to receipts, count unsupported factual claims, and record how often the class waited past the bell. If the service stalls, freeze the AI branch and finish the human round offline. A useful pilot gives students a decision they can defend better, not simply more dialogue.</p></aside>
+      </section>
+    </section>
+  </article>
+</main><footer><div class="wrap"><b>EARTH TITANS</b><span>Teaching notes · the ledger decides settlement</span></div></footer>
+</body></html>

@@ -117,12 +117,12 @@
       <button id="export-round" class="secondary">Download round evidence (JSON)</button> <a class="secondary" href="#board" id="observe-settled">Observe these choices in the city ↑</a>
     </div>
     <p class="notice" id="action-note" role="status" hidden></p>
-    <details class="fold advisor"><summary>Negotiator's notebook <span>Offline prompts / optional AI</span></summary>
+    <details class="fold advisor" id="negotiator"><summary>Negotiator's notebook <span>Offline prompts / optional AI</span></summary>
       <p>Draw a bargaining prompt, change the offer in your own words, and let the other seat decline. Nothing here files an order.</p>
       <div class="toolbar"><label>Advising <select id="advisor-seat"></select></label><button class="secondary" id="shuffle">Mix an offline suggestion</button></div>
       <p class="idea" id="suggestion" aria-live="polite"></p>
       <details class="fold"><summary>Ask an instructor-operated AI proxy</summary>
-        <p>Optional and off by default. Clicking Ask sends only a public seat title, public case title and a fixed coaching question to the origin you enter. No private briefs, drafts or student text. Your operator may log requests; do not enter a key. AI text is unverified advice, never a ruling.</p>
+        <p>Optional and off by default. Clicking Ask sends only a public seat title, public case title and a fixed coaching question to the origin you enter. No private briefs, drafts or student text. Your operator may log requests; do not enter a key. AI text is unverified advice, never a ruling. <a href="ai-in-play.html#today">What does the advisor control?</a></p>
         <div class="toolbar"><label>Trusted proxy origin <input type="url" id="proxy" placeholder="https://your-class-proxy.example" autocomplete="off"></label><button class="secondary" id="ask">Ask proxy once</button></div><p id="ai-answer" class="idea" aria-live="polite"></p>
       </details>
     </details>
