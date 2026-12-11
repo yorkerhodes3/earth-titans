@@ -20,7 +20,7 @@
   <article class="method-chapter">
     <header class="chapter-intro"><h2>Forum Voices</h2><p><strong>Give the speaker an opponent, not an accent.</strong> Address the assembly, grant the strongest point against you, then turn to a fact the other side must answer. Slow down for the motion. Reserve the grand close for a decision that deserves one.</p></header>
     <section id="audition"><div class="kicker">01 / Listening desk</div><h2>Hear the difference.</h2>
-      <p>Press <b>Play take</b>, then switch voice or delivery. Start with the same low-water question at the same volume and player speed.</p>
+      <p>Press <b>Play take</b>, then switch voice or delivery. Start with the same low-water question at the same volume and player speed. For the harvest rebuttal, <a href="#elevenlabs">test five ElevenLabs models</a> against the local cast.</p>
       <noscript><p>Audio comparison and scoring need JavaScript. The scripts, directions and voice recommendations below remain readable.</p></noscript>
       <div id="listening-controls" hidden>
         <div class="toolbar"><label>Passage <select id="lab-passage"></select></label><label>Recording <select id="lab-take"></select></label>
@@ -42,6 +42,28 @@
           <div class="scroll"><table><caption>Your listening sheet · this page only; no upload or names</caption><thead><tr><th>Passage / take</th><th>Clear</th><th>Turn</th><th>Fit</th></tr></thead><tbody id="lab-scores"></tbody></table></div>
         </details>
       </div>
+    </section>
+    <section id="elevenlabs"><div class="kicker">Model trial / The expensive harvest</div><h2>One speaker, five models.</h2>
+      <p><b>Bella is the voice; the model is the engine reading her line.</b> These five engines were listed by the connected ElevenLabs Creative workspace on 10 December 2026. Each quote is for one take of the same 198-character English rebuttal, without performance tags. V4 was the workspace default. This is a dated workspace list, not a live check of every REST API entitlement.</p>
+      <div class="toolbar"><label>ElevenLabs model · one-take estimate
+        <select id="el-model">
+          <option value="eleven_v4">Eleven v4 · 198 credits</option>
+          <option value="eleven_v3">Eleven v3 · 198 credits</option>
+          <option value="eleven_multilingual_v2">Multilingual v2 · 198 credits</option>
+          <option value="eleven_flash_v2_5">Flash v2.5 · 99 credits</option>
+          <option value="eleven_turbo_v2_5">Turbo v2.5 · 99 credits</option>
+        </select></label>
+        <a id="el-studio" href="https://elevenlabs.io/app/speech-synthesis/text-to-speech" target="_blank" rel="noopener noreferrer">Open ElevenLabs Playground</a></div>
+      <p id="el-instructions">In ElevenLabs, choose the selected model and the premade voice “Bella – Professional, Bright, Warm”. Opening the studio is not a render; choosing Generate there can spend credits. No ElevenLabs recordings are bundled.</p>
+      <details class="fold"><summary>Get the exact script or render it with the API</summary>
+        <p id="el-script">Use the harvest rebuttal under “Answering an opponent” below. Enable JavaScript for the complete matched text and the selected API request.</p>
+        <p>Browser testing uses the ElevenLabs sign-in, not an API key. For a direct REST test on your own machine, configure a restricted <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener noreferrer">ElevenLabs API key</a> with Text to Speech access in your local <code>ELEVENLABS_API_KEY</code> environment. Do not paste it into this page, chat or the repository. Running the following PowerShell command requests one paid take; it does not run here.</p>
+        <pre id="el-command" aria-label="Local PowerShell request for the selected model"></pre></details>
+      <div id="el-import-controls" hidden><div class="toolbar"><label>Import this model's exported audio
+        <input id="el-import" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/flac,.mp3,.wav,.m4a,.flac,.ogg"></label>
+        <button id="el-listen" type="button" class="secondary" disabled>Compare in listening desk</button></div>
+        <p id="el-status" role="status"></p></div>
+      <p>Imports stay on this device for this page visit. The desk keeps a separate take and score for each model; it does not authenticate the provenance of an imported file. <a href="?passage=case-3&amp;take=zira#audition">Hear Zira on the same words</a> or <a href="?passage=case-3&amp;take=mark#audition">hear Mark</a>. Their recordings have directed pauses, so they are delivery references, not model-only controls.</p>
     </section>
     <section id="scripts"><div class="kicker">02 / Three uses of the rostra</div><h2>Choose the form of the argument.</h2>
       <div class="scroll"><table class="decision-table"><caption>Original English examples for a late-Republic-inspired public hearing</caption>
