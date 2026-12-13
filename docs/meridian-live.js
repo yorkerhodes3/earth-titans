@@ -167,9 +167,9 @@ function openMeridian(config) {
   }
   function putWalker(entrance){
     if(walker)w.bodies=w.bodies.filter(b=>b!==walker);
-    walker=D.walker(entrance==="square"?{x:2.9,z:-12.25}:entrance==="arcade"?{x:-18,z:-31.6}:{x:0,z:7},w.bodies);
+    walker=D.walker(entrance==="square"?{x:2.9,z:-12.25}:entrance==="arcade"?{x:(D.north.houses[1]+D.north.houses[2])/2,z:-31.6}:{x:0,z:7},w.bodies);
     if(entrance==="square")walker.angle=Math.PI/2;
-    if(entrance==="arcade")walker.angle=Math.PI*.94;
+    if(entrance==="arcade")walker.angle=Math.PI;
     streetTilt=-.06;
     w.bodies.push(walker);
   }

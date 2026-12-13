@@ -22,6 +22,31 @@ test("the first bleacher riser blocks walking but supports an assisted jump and 
   D.walk(a,0,0,0,.15,fixtures);const vy=a.vy;D.jump(a);assert.equal(a.vy,vy);
   D.walk(a,0,0,0,1.3,fixtures);assert.equal(a.grounded,true);assert.ok(a.y>=1.29);assert.equal(a.y,D.terrain(a.x,a.z));
 });
+test("all seven north alleys pass a walking observer in both directions without opening the house foundations",()=>{
+  const {houses,houseZ}=D.north;
+  for(let i=1;i<houses.length;i++){
+    const middle=(houses[i-1]+houses[i])/2;
+    for(const offset of [-.7,0,.7]){
+      const a=D.walker({x:middle+offset,z:-21},[]);
+      D.walk(a,1,0,0,2.4,[]);assert.ok(a.z<-32,`blocked alley ${i} at offset ${offset}`);
+      D.walk(a,-1,0,0,2.4,[]);assert.ok(Math.abs(a.z+21)<.01);
+    }
+  }
+  for(const x of houses){
+    const a=D.walker({x,z:-21},[]);D.walk(a,1,0,0,3,[]);
+    assert.ok(a.z>houseZ+D.north.depth/2+a.r);assert.ok(!D.walkable(x,houseZ));
+  }
+});
+test("the observer can round the waterside end houses, walk the rear quay, and stop short of water",()=>{
+  const a=D.walker({x:30,z:-21},[]),n=D.north;
+  const advance=(angle,metres)=>{a.angle=angle;D.walk(a,1,0,0,metres/4.8,[]);};
+  advance(Math.PI/2,16);assert.ok(a.x>n.east-.55&&a.x+a.r<=n.east);
+  advance(0,20);assert.ok(a.z<n.back+.55&&a.z-a.r>=n.back);
+  const edge=D.landAt(a.x,a.z,[]);assert.ok(D.distance(a,edge)<1);
+  advance(-Math.PI/2,82);assert.ok(a.x<n.west+.55&&a.x-a.r>=n.west);
+  advance(Math.PI,12.5);assert.ok(a.z>-21.3&&a.z<-20.9);
+  advance(Math.PI/2,9);assert.ok(a.x>-30.5);
+});
 test("crowds have physical space; households gather and disperse without consuming public lots",()=>{
   const w=world(),start=w.groups[0].members;
   assert.deepEqual(start.map(a=>a.job),["wife","husband","their child"]);
@@ -72,6 +97,23 @@ test("walking dogs usually lead or walk abreast of their handler, within leash r
     }
   }
   assert.ok(samples>100);assert.ok(forward/samples>.85);assert.ok(close/samples>.95);
+});
+test("a child keeps a continuous walking gait with the family rather than stuttering to catch up",()=>{
+  const w=world(),g=w.groups[0],child=g.members.find(a=>a.kind==="child");
+  let samples=0,isolatedStops=0,wasMoving=false,wasWalking=false;
+  for(let i=0;i<2400;i++){
+    const moving=child.moving,facing=child.heading,phase=child.phase;
+    S.step(w,.05);
+    const delta=child.heading-facing;
+    assert.ok(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<.26);
+    if(!child.moving)assert.equal(child.phase,phase);
+    assert.ok(D.distance(child,g.guide)<3.2);
+    const walking=g.guide.moving&&!g.gathered;
+    if(walking&&wasWalking){samples++;if(wasMoving&&!moving&&child.moving)isolatedStops++;}
+    wasMoving=moving;wasWalking=walking;
+  }
+  assert.ok(g.trip>=3&&samples>1000);
+  assert.ok(isolatedStops/samples<.03,`${isolatedStops} one-tick stops in ${samples} walking ticks`);
 });
 test("wind bends free cloth without detaching flags, pennants or awnings from their mounts",()=>{
   const pieces=[

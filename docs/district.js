@@ -2,6 +2,8 @@
 // Metres in the same model space as the port mesh. The board ledger has no kWh-to-lot conversion.
 const MeridianDistrict = (() => {
   const columns=[-30,-15,0,15,30], rows=[-21,-7,7,21];
+  const north={west:-39.5,east:39.5,back:-34.1,front:rows[0]+1.95,
+    houses:Array.from({length:8},(_,i)=>-32+i*9),houseZ:-27,width:5.8,depth:4.2};
   const nodes=rows.flatMap(z=>columns.map(x=>({x,z})));
   const neighbors=nodes.map((_,i)=>[i-5,i+5,...(i%5?[i-1]:[]),...(i%5<4?[i+1]:[])].filter(j=>nodes[j]));
   const lanes=[];
@@ -24,6 +26,13 @@ const MeridianDistrict = (() => {
   }
   const inForum=(x,z)=>Math.abs(x)<10 && z>=-15.95 && z<=-5.6;
   function walkable(x,z){
+    if(z<=north.front){
+      // The whole paved block is open except the foundations and a body's clearance at the quay edge.
+      const clearance=.4,plinth=.3;
+      if(x<north.west+clearance||x>north.east-clearance||z<north.back+clearance)return false;
+      return Math.abs(z-north.houseZ)>=north.depth/2+plinth+clearance||
+        north.houses.every(h=>Math.abs(x-h)>=north.width/2+plinth+clearance);
+    }
     if(inForum(x,z))return true;
     if(x>=-11&&x<=12&&z>=5.65&&z<=10.35)return true;
     if(x>=11&&x<=28&&z>=20&&z<=24.8)return true;
@@ -102,7 +111,7 @@ const MeridianDistrict = (() => {
     a.heading=Math.atan2(dx,dz);a.phase+=d*k*3.1;a.x=x;a.z=z;return true;
   }
   const pavement=new Map(),cell=(x,z)=>(x+40)*64+z+34;
-  for(let x=-32;x<=33;x++)for(let z=-33;z<=26;z++){
+  for(let x=Math.ceil(north.west);x<=Math.floor(north.east);x++)for(let z=Math.ceil(north.back);z<=26;z++){
     if(walkable(x,z)&&terrain(x,z)<1.05)pavement.set(cell(x,z),{x,z,links:[]});
   }
   for(const p of pavement.values())for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
@@ -218,6 +227,6 @@ const MeridianDistrict = (() => {
     const hydroKW=9.81*flow*1.4*.60;
     return {windKW,hydroKW,windRate:windKW?wind*.45:0,wheelRate:flow*1.7};
   }
-  return {nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
+  return {north,nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
 })();
 if(typeof module!=="undefined")module.exports=MeridianDistrict;

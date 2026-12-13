@@ -80,6 +80,7 @@ const MeridianTown=(()=>{
       }else if(w.event==="none"&&(g.wait-=dt)<=0)itinerary(w,g);
       for(const a of g.members){
         if(a===leader)continue;
+        const facing=a.heading,phase=a.phase;
         const s=Math.sin(leader.heading),c=Math.cos(leader.heading),side=dogWalk?.63:(a.index%2?.88:-.88),trail=dogWalk?.85:.56;
         let target={x:leader.x+side*c-trail*s,z:leader.z-side*s-trail*c};
         const near=D.distance(a,leader);
@@ -89,9 +90,18 @@ const MeridianTown=(()=>{
         else {
           a.rest=null;
           const reach=target===leader?a.r+leader.r+.30:.48;
-          a.moving=D.distance(a,target)>reach&&!!D.steer(a,target,dt*2.7,w.bodies,leader);
+          const gap=D.distance(a,target)-reach;
+          // A child has a slower walking guide: step only the gap, not a full catch-up stride.
+          const travel=a.kind==="child"?Math.min(dt*2.7,gap):dt*2.7;
+          a.moving=gap>0&&travel>.001&&!!D.steer(a,target,travel,w.bodies,leader);
         }
-        if(!a.moving)a.heading=leader.heading;
+        if(a.kind==="child"){
+          const desired=a.moving?a.heading:g.gathered?leader.heading:facing;
+          const turn=Math.atan2(Math.sin(desired-facing),Math.cos(desired-facing));
+          a.heading=facing+Math.max(-5*dt,Math.min(5*dt,turn));
+          const gait=a.gait??0,speed=dt>0?(a.phase-phase)/(3.1*dt):0;
+          a.gait=gait+(Math.min(1,speed/1.52)-gait)*Math.min(1,8*dt);
+        }else if(!a.moving)a.heading=leader.heading;
       }
     }
   }

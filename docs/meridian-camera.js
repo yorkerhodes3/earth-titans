@@ -1,6 +1,7 @@
 "use strict";
 // Both renderers use the same metre-scale geometry, perspective and camera basis.
 const MeridianCamera = (() => {
+  const district=typeof module==="undefined"?MeridianDistrict:require("./district.js");
   const vertex = `
     attribute vec3 position, pigment; uniform bool lightPass, modelSky;
     uniform vec3 eye, right, up, forward;
@@ -30,7 +31,7 @@ const MeridianCamera = (() => {
         c*=mix(vec3(1.),vec3(.69,.75,.80),shade/9.);
       }
       float detail=1.-smoothstep(22.,78.,depth);
-      if(world.y>-.09&&world.y<.12&&abs(world.x)<40.&&abs(world.z+1.)<29.) {
+      if(world.y>-.09&&world.y<.12&&abs(world.x)<40.&&world.z>=${district.north.back}&&world.z<28.) {
         vec2 p=world.xz/vec2(.93,.59);p.x+=mod(floor(p.y),2.)*.5;
         p+=.022*vec2(sin(world.z*13.+world.x),cos(world.x*10.+world.z));
         vec2 edge=min(fract(p),1.-fract(p));
@@ -128,11 +129,12 @@ const MeridianCamera = (() => {
         list.push({pts,z:z+(ymax<-.5?3000:ymax<0?2000:ymax<.11?1000:0),c:`rgb(${rgb.join(",")})`});
       }
     }
+    const paving=mesh.canvasPaving();
     let last="",back=[];
     return (cam,dyn,t,w,h,diorama=false)=>{
       fogLimit=diorama?.09:.8;
       const k=[...cam.eye,...cam.f,w,h,diorama].join(",");
-      if(k!==last){back=[];faces(mesh.v,cam,w,h,back,diorama?mesh.tableEnd:mesh.environmentEnd,diorama?mesh.environmentEnd:0);faces(mesh.v,cam,w,h,back,mesh.rigidLength,mesh.tableEnd);last=k;}
+      if(k!==last){back=[];faces(mesh.v,cam,w,h,back,diorama?mesh.tableEnd:mesh.environmentEnd,diorama?mesh.environmentEnd:0);faces(mesh.v,cam,w,h,back,mesh.rigidLength,mesh.tableEnd);faces(paving,cam,w,h,back);last=k;}
       const list=back.slice();faces(dyn.v,cam,w,h,list);list.sort((a,b)=>b.z-a.z);
       ctx.clearRect(0,0,w,h);
       for(const {pts,c} of list){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();}

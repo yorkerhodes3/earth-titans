@@ -135,8 +135,20 @@ const MeridianArt = (() => {
       for(let j=0;j<6;j++)m.ring(x+i+Math.cos(j)*.22,1.08,z+.44+Math.sin(j)*.19,.13,.16,.085,["#bd603f","#bf9e4f","#84984f"][i+1],7);
     }
   }
+  function northJoints(){
+    // Canvas has no fragment shader. Mark staggered joints with flat strips on the same quay.
+    const m=new Mesh(),{west,east,back,front}=MeridianDistrict.north,y=.058;
+    const joint=(a,b,c,d)=>m.face([[a,y,c],[b,y,c],[b,y,d],[a,y,d]],"#bda989");
+    for(let i=0,z=back;z<front;i++,z+=1.18){
+      joint(west,east,z,Math.min(z+.045,front));
+      for(let x=west+(i%2)*.93;x<east;x+=1.86)joint(x,Math.min(x+.045,east),z,Math.min(z+1.18,front));
+    }
+    return m.v;
+  }
   function staticWorld() {
     const m=new Mesh();
+    const n=MeridianDistrict.north;
+    m.canvasPaving=northJoints;
     m.cloth=[];
     m.box(0,-2.5,0,650,.65,650,"#65afb1");
     for(let i=0;i<42;i++){
@@ -148,7 +160,7 @@ const MeridianArt = (() => {
     m.tableEnd=m.v.length;
     // Leave an actual cut through the east quay to the sea, not a blue strip on top of paving.
     m.box(-2.4,-1.7,-1,74.2,1.65,58,"#d3bd96");
-    m.box(0,-1.7,-32.05,79,1.65,4.1,"#d3bd96");
+    m.box((n.west+n.east)/2,-1.7,(n.back-30)/2,n.east-n.west,1.65,-30-n.back,"#d3bd96");
     m.box(38.4,-1.7,-1,2.2,1.65,58,"#d3bd96");
     m.box(36,-1.7,-19,2.6,1.65,22,"#d3bd96");
     m.box(36,-1.4,10,2.6,.89,36,"#60aaaf");
@@ -168,7 +180,7 @@ const MeridianArt = (() => {
     }
     for(let i=-36;i<=34;i+=2){m.box(i,.01,26.8,1.8,.22,1.3,stone);if(i%6===0)m.ring(i,.2,26.9,.27,.68,.32,"#705f51",8);}
     buildForum(m);
-    for(let i=0;i<8;i++){const x=-32+i*9; house(m,x,-27,6.6,4.2,3.4+i*5%4,["#ddbc8e","#cfa18c","#f0dcc1","#c8c2a4"][i%4],i%3);}
+    n.houses.forEach((x,i)=>house(m,x,n.houseZ,n.width,n.depth,3.4+i*5%4,["#ddbc8e","#cfa18c","#f0dcc1","#c8c2a4"][i%4],i%3));
     for(const [x,z,h,c] of [[-23,-14,5,"#dbb79b"],[23,-14,4,"#d6cba8"],[-8,0,4,"#e7c89e"],[7.5,0,4.4,"#f1d8b6"],[-23,14,3.8,"#ded2b1"],[7.5,14,3.5,"#e1b794"]])house(m,x,z,7.8,5.4,h,c,2);
     // Four different receiving works, rather than four interchangeable warehouses.
     for(const x of [-24.5,-20.3]){m.ring(x,0,.7,1.85,3.5,1.85,"#9cbeb3",16);m.ring(x,3.5,.7,2,.75,.34,"#719f97",16);}
@@ -213,9 +225,9 @@ const MeridianArt = (() => {
     m.rigidLength=m.v.length;MeridianCloth.draw(m,m.cloth.filter(f=>f.type==="awning"),0,0);
     return m;
   }
-  function person(m,x,y,z,id,heading,phase,moving,coat,carrying=false,orator=false,lane=-1,kind="man",gesture="idle",time=0) {
+  function person(m,x,y,z,id,heading,phase,gait,coat,carrying=false,orator=false,lane=-1,kind="man",gesture="idle",time=0) {
     const base=m.v.length;
-    const pose=moving?null:MeridianCrowd.posture(gesture,id,time);
+    const pose=gait?null:MeridianCrowd.posture(gesture,id,time);
     const s=Math.sin(heading),c=Math.cos(heading),p=(u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c];
     const head=(u,v,w)=>{
       if(!pose)return p(u,v,w);
@@ -223,7 +235,7 @@ const MeridianArt = (() => {
       const f=dy*sn+w*cn;
       return p(u*cy+f*sy,1.42+dy*cn-w*sn,-u*sy+f*cy);
     };
-    const stride=moving?Math.sin(phase)*.34:0, skinColor=skin[id%skin.length];
+    const stride=Math.sin(phase)*.34*gait, skinColor=skin[id%skin.length];
     m.ring(x+.13,y+.055,z+.08,.39,.005,.39,"#b4a488",8,.56);
     for(const side of [-1,1]){
       const foot=p(side*.105,.12,stride*side);
@@ -304,8 +316,8 @@ const MeridianArt = (() => {
     MeridianCloth.draw(m,cloth,stageTime,w.config.wind);
     for(const a of [...w.people,...w.town]) {
       if(a.kind==="dog"){dog(m,a);continue;}
-      const pose=social.poses.get(a.id);
-      person(m,a.x,MeridianDistrict.terrain(a.x,a.z),a.z,a.id,pose?.heading??a.heading,a.phase,a.moving,banners[(a.id*5)%8],a.received,false,a.lane??-1,a.kind,pose?.kind,stageTime);
+      const gait=a.kind==="child"?(a.gait>.04?a.gait:0):a.moving, pose=gait?null:social.poses.get(a.id);
+      person(m,a.x,MeridianDistrict.terrain(a.x,a.z),a.z,a.id,pose?.heading??a.heading,a.phase,gait,banners[(a.id*5)%8],a.received,false,a.lane??-1,a.kind,pose?.kind,stageTime);
     }
     for(const g of w.groups)for(const a of g.members)if(a.kind==="dog"){
       const p=g.members[0],nearSide=Math.sign((a.x-p.x)*Math.cos(p.heading)-(a.z-p.z)*Math.sin(p.heading))||1;
