@@ -135,20 +135,24 @@ const MeridianArt = (() => {
       for(let j=0;j<6;j++)m.ring(x+i+Math.cos(j)*.22,1.08,z+.44+Math.sin(j)*.19,.13,.16,.085,["#bd603f","#bf9e4f","#84984f"][i+1],7);
     }
   }
-  function northJoints(){
-    // Canvas has no fragment shader. Mark staggered joints with flat strips on the same quay.
-    const m=new Mesh(),{west,east,back,front}=MeridianDistrict.north,y=.058;
+  function quayJoints(){
+    // Clip the Canvas paving to dry land; adjacent arcades share one staggered tile grid.
+    const m=new Mesh(),{quay:q,north:n,canal:c,columns,rows}=MeridianDistrict,y=.058;
     const joint=(a,b,c,d)=>m.face([[a,y,c],[b,y,c],[b,y,d],[a,y,d]],"#bda989");
-    for(let i=0,z=back;z<front;i++,z+=1.18){
-      joint(west,east,z,Math.min(z+.045,front));
-      for(let x=west+(i%2)*.93;x<east;x+=1.86)joint(x,Math.min(x+.045,east),z,Math.min(z+1.18,front));
+    for(const [left,right,back,front] of [[q.west,q.east,q.back,n.front],[q.west,columns[0],n.front,q.south],
+      [columns[0],columns[4],rows[3],q.south],[columns[4],c.west,n.front,q.south],[c.west,c.east,n.front,c.head],[c.east,q.east,n.front,q.south]]){
+      for(let i=0,z=q.back;z<front;i++,z+=1.18){
+        if(z+1.18<=back)continue;
+        if(z>=back)joint(left,right,z,Math.min(z+.045,front));
+        for(let x=q.west+(i%2)*.93;x<right;x+=1.86)if(x>=left)joint(x,Math.min(x+.045,right),Math.max(z,back),Math.min(z+1.18,front));
+      }
     }
     return m.v;
   }
   function staticWorld() {
     const m=new Mesh();
-    const n=MeridianDistrict.north;
-    m.canvasPaving=northJoints;
+    const {north:n,quay:q,canal:c,pier,gangway,quayTrees,quayPalms,freight,bollards}=MeridianDistrict;
+    m.canvasPaving=quayJoints;
     m.cloth=[];
     m.box(0,-2.5,0,650,.65,650,"#65afb1");
     for(let i=0;i<42;i++){
@@ -159,13 +163,15 @@ const MeridianArt = (() => {
     m.box(0,-4.2,1,85,2.35,81,"#437b80");
     m.tableEnd=m.v.length;
     // Leave an actual cut through the east quay to the sea, not a blue strip on top of paving.
-    m.box(-2.4,-1.7,-1,74.2,1.65,58,"#d3bd96");
-    m.box((n.west+n.east)/2,-1.7,(n.back-30)/2,n.east-n.west,1.65,-30-n.back,"#d3bd96");
-    m.box(38.4,-1.7,-1,2.2,1.65,58,"#d3bd96");
-    m.box(36,-1.7,-19,2.6,1.65,22,"#d3bd96");
-    m.box(36,-1.4,10,2.6,.89,36,"#60aaaf");
-    for(const x of [34.65,37.35])m.box(x,-.95,10,.27,1.15,36,trim);
-    for(const z of [7,21]){m.box(36,.16,z,3.3,.24,1.6,wood);for(const x of [34.7,37.3])m.box(x,.4,z,.15,.86,.15,wood);}
+    const slab=(west,east,back,front)=>m.box((west+east)/2,-1.7,(back+front)/2,east-west,1.65,front-back,"#d3bd96");
+    slab(q.west,c.west,q.back,q.south);slab(c.east,q.east,q.back,q.south);slab(c.west,c.east,q.back,c.head);
+    const cx=(c.west+c.east)/2,cz=(c.head+q.south)/2;
+    m.box(cx,-1.4,cz,c.east-c.west,.89,q.south-c.head,"#60aaaf");
+    for(const x of [c.west,c.east])m.box(x,-.95,cz,c.rim,1.15,q.south-c.head,trim);
+    for(const z of c.bridges){
+      m.box(cx,c.deckY-.24,z,c.east-c.west+1.2,.24,2*c.halfDeck,wood);
+      for(const x of [c.west,c.east])for(const side of [-1,1])m.box(x,.2,z+side*(c.halfDeck+.075),.15,.86,.15,wood);
+    }
     for(const x of [35.1,36.9])m.beam([x,-.65,10.8],[x,1.48,10.8],.12,wood);
     m.beam([34.8,1.03,10.8],[37.2,1.03,10.8],.12,"#695446");
     for(const x of MeridianStreets.columns)m.box(x,-.025,-.1,3.9,.05,47,"#e9d8b7");
@@ -178,7 +184,8 @@ const MeridianArt = (() => {
       for(const s of [-1,1])m.box(x,.053,z+s*1.83,2.13,.05,.22,"#ccbc9c");
       if(Math.abs(x%7)<2)m.box(x,.054,z+.46,.04,.008,2.67,"#d4c3a3");
     }
-    for(let i=-36;i<=34;i+=2){m.box(i,.01,26.8,1.8,.22,1.3,stone);if(i%6===0)m.ring(i,.2,26.9,.27,.68,.32,"#705f51",8);}
+    for(let i=-36;i<=34;i+=2)m.box(i,.01,26.8,1.8,.22,1.3,stone);
+    for(const p of bollards)m.ring(p.x,.2,p.z,.27,.68,.32,"#705f51",8);
     buildForum(m);
     n.houses.forEach((x,i)=>house(m,x,n.houseZ,n.width,n.depth,3.4+i*5%4,["#ddbc8e","#cfa18c","#f0dcc1","#c8c2a4"][i%4],i%3));
     for(const [x,z,h,c] of [[-23,-14,5,"#dbb79b"],[23,-14,4,"#d6cba8"],[-8,0,4,"#e7c89e"],[7.5,0,4.4,"#f1d8b6"],[-23,14,3.8,"#ded2b1"],[7.5,14,3.5,"#e1b794"]])house(m,x,z,7.8,5.4,h,c,2);
@@ -193,12 +200,11 @@ const MeridianArt = (() => {
     for(const x of [25,28])m.beam([x,0,19],[26.5,8,19],.22,"#ce9851");
     m.beam([26.5,8,19],[26.5,10,28],.2,"#d5a656");m.beam([26.5,6.5,19],[26.5,10,28],.09,wood);
     m.beam([26.5,9.9,27],[26.5,4,27],.04,"#645d50");m.box(26.5,3.5,27,1.3,.55,1.2,wood);
-    for(const [x,z] of [[-34,16],[-26,18],[-18,-9],[-11,-20],[11,-20],[34,-17],[19,-10],[34,1],[-2,18],[10,10],[-33,-9]])cypress(m,x,z,4.7+Math.abs(x)%3);
-    for(const [x,z,s] of [[-17,18,1.25],[17,17,.92],[-4,-4,.87],[11,-10,.9],[-31,24,1.1],[32,24,1.2],[-19,-19,.98]])palm(m,x,z,s);
-    for(let i=0;i<16;i++){
-      const x=-12+(i%8)*3.1,z=24.2+Math.floor(i/8)*1.25;
-      if(i%4===0){m.ring(x,0,z,.31,.52,.45,"#bc805d",9);m.ring(x,.52,z,.45,.37,.22,tile,9);}
-      else if(i%3){m.box(x,0,z,1.04,.83,.97,wood);m.box(x,.32,z,1.07,.08,1.0,trim);m.box(x,.7,z,1.07,.07,1.0,trim);}
+    for(const [x,z] of [...quayTrees,[-26,18],[-18,-9],[-11,-20],[11,-20],[19,-10],[-2,18],[10,10]])cypress(m,x,z,4.7+Math.abs(x)%3);
+    for(const [x,z,s] of [...quayPalms,[-17,18,1.25],[17,17,.92],[-4,-4,.87],[11,-10,.9],[-19,-19,.98]])palm(m,x,z,s);
+    for(const {x,z,jar} of freight){
+      if(jar){m.ring(x,0,z,.31,.52,.45,"#bc805d",9);m.ring(x,.52,z,.45,.37,.22,tile,9);}
+      else {m.box(x,0,z,1.04,.83,.97,wood);m.box(x,.32,z,1.07,.08,1.0,trim);m.box(x,.7,z,1.07,.07,1.0,trim);}
     }
     for(const [x,z] of [[-12,9],[17,-18],[-31,-2],[27,4]]){
       m.box(x,0,z,2.7,.32,1.28,trim);m.box(x,.32,z,2.35,.13,1.06,stone);m.ring(x,.45,z,.49,.5,.56,"#8ba071",8);
@@ -216,7 +222,7 @@ const MeridianArt = (() => {
       }
     }
     for(let i=0;i<6;i++)m.box(-28+i*2.3,-1.55,32,.32,1.56,.36,wood);
-    m.box(-22.4,-.23,31,14,.36,3.5,wood);m.box(-27,-.23,28.9,2.2,.36,3,wood);
+    for(const deck of [pier,gangway])m.box(deck.x,-.23,deck.z,deck.w,.36,deck.d,wood);
     m.ring(-34,-1.7,30,3.2,1.9,2.8,trim,12);
     m.ring(-34,.2,30,1.5,5.8,1.03,marble,12);m.ring(-34,6,30,1.14,1.25,1.14,tile,12);
     m.ring(-34,7.25,30,1.04,1.65,.87,marble);m.ring(-34,8.9,30,1.28,.25,1.28,wood);

@@ -7,7 +7,9 @@ function openMeridian(config) {
   let renderer, w, source="", profile=0, speaker=0, angle=config.camera==="forum"?.10:.27, pitch=.48, range=65, target=[0,1.1,0];
   const D=MeridianDistrict,T=MeridianTown;
   const N=MeridianExplore;
-  const isFoot=m=>["square","walk","arcade"].includes(m);
+  const entrances={walk:[0,7,0],square:[2.9,-12.25,Math.PI/2],arcade:[(D.north.houses[1]+D.north.houses[2])/2,-31.6,Math.PI],
+    south:[15,23.5,Math.PI],east:[32,D.canal.bridges[0],Math.PI/2],west:[-36,-7,-Math.PI/2]};
+  const isFoot=m=>Object.hasOwn(entrances,m);
   let mode=isFoot(config.camera)?"walk":config.camera, walker=null, paused=motion.matches, speed=+config.speed, active=false, visible=false;
   let streetTilt=-.06,cancelTouches=()=>{},atHome=false,arrival=null;
   let frame=0,last=null,remainder=0,painted=-1,lastText=-1,dirty=true,cam,drag=null,bay=0;
@@ -48,7 +50,8 @@ function openMeridian(config) {
     $("site-inputs").textContent=`${config.wind} m/s wind · ${config.flow} m³/s canal flow · seed ${config.seed}`;
     $("city-pause").textContent=paused?"Play":"Pause";$("city-pause").setAttribute("aria-pressed",paused);
     $("city-status").textContent=w.closed?"REDLINE":paused?"PAUSED":w.finished?"CITY LIVE · ERRANDS COMPLETE":"LIVE";
-    $("city-location").textContent=mode==="forum"?"The Meridian · debate floor":mode==="follow"?`Following ${a.name}`:mode==="walk"?(D.terrain(walker.x,walker.z)>1?"On the bleachers":D.terrain(walker.x,walker.z)>.1?"On the forum floor":"On foot · Meridian streets"):mode==="bay"?AtlasData.lanes[bay].destination:mode==="mills"?"East quay · generating works":mode==="wind"?"Sunbelt turbines":mode==="wheel"?"East quay · millrace":mode==="promenade"?"Via Meridiana · market promenade":"Meridian Basin · South Quay";
+    const side=mode==="walk"&&D.arcade(walker.x,walker.z);
+    $("city-location").textContent=mode==="forum"?"The Meridian · debate floor":mode==="follow"?`Following ${a.name}`:mode==="walk"?(side?`On foot · ${side}`:D.terrain(walker.x,walker.z)>1?"On the bleachers":D.terrain(walker.x,walker.z)>.1?"On the forum floor":"On foot · Meridian streets"):mode==="bay"?AtlasData.lanes[bay].destination:mode==="mills"?"East quay · generating works":mode==="wind"?"Sunbelt turbines":mode==="wheel"?"East quay · millrace":mode==="promenade"?"Via Meridiana · market promenade":"Meridian Basin · South Quay";
     if(mode==="crowd")$("city-location").textContent=T.events[w.event]?.label||"Square · no active gathering";
     if(mode==="dollhouse")$("city-location").textContent=range>=45?"Sky · Meridian dollhouse":"District explorer · spread to enter the street";
   }
@@ -107,7 +110,7 @@ function openMeridian(config) {
   }
   function move(forward,side,turn,dt) {
     if(mode!=="walk")return;
-    D.walk(walker,forward,side,turn,dt,w.bodies);
+    D.walk(walker,forward,side,turn,dt,w.bodies,w.event);
     dirty=true;
   }
   function tick(now) {
@@ -167,9 +170,8 @@ function openMeridian(config) {
   }
   function putWalker(entrance){
     if(walker)w.bodies=w.bodies.filter(b=>b!==walker);
-    walker=D.walker(entrance==="square"?{x:2.9,z:-12.25}:entrance==="arcade"?{x:(D.north.houses[1]+D.north.houses[2])/2,z:-31.6}:{x:0,z:7},w.bodies);
-    if(entrance==="square")walker.angle=Math.PI/2;
-    if(entrance==="arcade")walker.angle=Math.PI;
+    const [x,z,yaw]=entrances[entrance];
+    walker=D.walker({x,z},w.bodies,w.event);walker.angle=yaw;
     streetTilt=-.06;
     w.bodies.push(walker);
   }
@@ -202,7 +204,7 @@ function openMeridian(config) {
   function land(p,location){
     const camera=pose(),spot=N.fitTarget(location||ground(p)||target);
     if(walker)w.bodies=w.bodies.filter(b=>b!==walker);
-    walker=D.landAt(spot[0],spot[2],w.bodies);w.bodies.push(walker);
+    walker=D.landAt(spot[0],spot[2],w.bodies,w.event);w.bodies.push(walker);
     walker.angle=Math.atan2(camera.f[0],-camera.f[2]);streetTilt=-.06;
     mode="walk";$("city-camera").value=mode;$("walk-keys").hidden=false;updateReadout();wake();
   }
@@ -214,7 +216,7 @@ function openMeridian(config) {
     if(mode==="walk"&&factor>=1){move(1,0,0,Math.min(.4,Math.log(factor)));wake();return;}
     const spot=ground(p);freeOrbit();
     const next=N.clamp(range/factor,2,Math.max(275,1.5*N.homeRange(canvas.clientWidth,canvas.clientHeight)));
-    if(next<12&&!arrival){const aim=N.fitTarget(spot||target);arrival=D.landAt(aim[0],aim[2],w.bodies);}
+    if(next<12&&!arrival){const aim=N.fitTarget(spot||target);arrival=D.landAt(aim[0],aim[2],w.bodies,w.event);}
     if(next<=3&&factor>1){land(p,[arrival.x,1,arrival.z]);return;}
     pitch=N.clamp(pitch+Math.log(next/range)*.15,.12,1.46);range=next;
     if(range>=12){arrival=null;anchorAt(spot,p);}updateReadout();wake();
@@ -227,7 +229,7 @@ function openMeridian(config) {
       const k=range/(.96*canvas.clientHeight);
       target=N.fitTarget([target[0]-k*(Math.cos(angle)*dx+Math.sin(angle)*dy),1,target[2]+k*(Math.sin(angle)*dx-Math.cos(angle)*dy)]);
     }
-    if(arrival)arrival=D.landAt(arrival.x+target[0]-before[0],arrival.z+target[2]-before[2],w.bodies);
+    if(arrival)arrival=D.landAt(arrival.x+target[0]-before[0],arrival.z+target[2]-before[2],w.bodies,w.event);
     wake();
   }
   function orbit(dx,dy){freeOrbit();angle-=dx*.007;pitch=N.clamp(pitch+dy*.005,.12,1.46);wake();}
@@ -359,7 +361,10 @@ function openMeridian(config) {
   N.fullView($("scene-view"),$("scene-full"),$("scene-dialog"),$("fullscreen-note"),()=>{release();wake();});
   $("city-camera").value=config.camera;$("walk-keys").hidden=mode!=="walk";
   $("city-speed").value=config.speed;$("city-bulletin").value=config.bulletin;
-  function changedAudience(){clearStreet();social=MeridianCrowd.observe(w,reaction,stageTime);sound.quiet();updateReadout();drawChamber();wake();}
+  function changedAudience(){
+    if(walker&&!D.walkable(walker.x,walker.z,w.event))land(center(),[walker.x,walker.y,walker.z]);
+    clearStreet();social=MeridianCrowd.observe(w,reaction,stageTime);sound.quiet();updateReadout();drawChamber();wake();
+  }
   $("call-event").onclick=()=>{T.setEvent(w,$("crowd-call").value);changedAudience();};
   $("crowd-reaction").onchange=e=>{reaction=e.target.value;changedAudience();};
   $("watch-event").onclick=()=>{selectMode("crowd");canvas.scrollIntoView({block:"center"});};

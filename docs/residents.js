@@ -4,7 +4,7 @@ const MeridianStreets = (() => {
   const D=typeof module==="undefined"?MeridianDistrict:require("./district.js");
   const T=typeof module==="undefined"?MeridianTown:require("./town.js");
   const setup=typeof module==="undefined"?MeridianSetup:require("./setup.js");
-  const {columns,rows,nodes,neighbors,distance,walkable}=D;
+  const {columns,rows,nodes,neighbors,distance,street:walkable}=D;
   const counters = [11,8,12,14], hall = 7, perLot = 4;
   const jobs = ["Standpipe steward","Clinic technician","Kitchen runner","Pump mechanic"];
   const names = ["Rin","Bo","Ida","Sol","Mara","Eni","Jo","Teo","Noor","Ari","Cleo","Rio","Em","Tao","Ren","Liv","Ash","Miro","Kai","Paz","Anya","Ivo","Luz","Leo","Uma","Kit","Fia","Sam","Mae","Zev","Pia","Ayo"];

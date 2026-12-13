@@ -2,8 +2,17 @@
 // Metres in the same model space as the port mesh. The board ledger has no kWh-to-lot conversion.
 const MeridianDistrict = (() => {
   const columns=[-30,-15,0,15,30], rows=[-21,-7,7,21];
-  const north={west:-39.5,east:39.5,back:-34.1,front:rows[0]+1.95,
+  const quay={west:-39.5,east:39.5,back:-34.1,south:28},margin=.4;
+  const north={west:quay.west,east:quay.east,back:quay.back,front:rows[0]+1.95,
     houses:Array.from({length:8},(_,i)=>-32+i*9),houseZ:-27,width:5.8,depth:4.2};
+  const canal={west:34.7,east:37.3,head:-8,rim:.27,bridges:[7,21],halfDeck:.8,deckY:.25};
+  const pier={x:-22.4,z:31,w:14,d:3.5},gangway={x:-27,z:28.9,w:2.2,d:3};
+  const freight=Array.from({length:16},(_,i)=>({x:-12+(i%8)*3.1,z:24.2+Math.floor(i/8)*1.25,jar:i%4===0})).filter((p,i)=>p.jar||i%3);
+  const bollards=Array.from({length:12},(_,i)=>({x:-36+6*i,z:26.55}));
+  const quayTrees=[[-34,16],[34,-17],[34,1],[-33,-9]],quayPalms=[[-31,24,1.1],[32,24,1.2]];
+  const inBox=(x,z,cx,cz,w,d,pad=0)=>Math.abs(x-cx)<=w/2+pad&&Math.abs(z-cz)<=d/2+pad;
+  const onDeck=(x,z,p,pad=0)=>inBox(x,z,p.x,p.z,p.w,p.d,pad);
+  const onBridge=(z,pad=0)=>canal.bridges.some(b=>Math.abs(z-b)<=canal.halfDeck-pad);
   const nodes=rows.flatMap(z=>columns.map(x=>({x,z})));
   const neighbors=nodes.map((_,i)=>[i-5,i+5,...(i%5?[i-1]:[]),...(i%5<4?[i+1]:[])].filter(j=>nodes[j]));
   const lanes=[];
@@ -25,13 +34,13 @@ const MeridianDistrict = (() => {
     return (x-a.x-t*dx)**2+(z-a.z-t*dz)**2;
   }
   const inForum=(x,z)=>Math.abs(x)<10 && z>=-15.95 && z<=-5.6;
-  function walkable(x,z){
+  function street(x,z){
     if(z<=north.front){
       // The whole paved block is open except the foundations and a body's clearance at the quay edge.
-      const clearance=.4,plinth=.3;
-      if(x<north.west+clearance||x>north.east-clearance||z<north.back+clearance)return false;
-      return Math.abs(z-north.houseZ)>=north.depth/2+plinth+clearance||
-        north.houses.every(h=>Math.abs(x-h)>=north.width/2+plinth+clearance);
+      const plinth=.3;
+      if(x<quay.west+margin||x>quay.east-margin||z<quay.back+margin)return false;
+      return Math.abs(z-north.houseZ)>=north.depth/2+plinth+margin||
+        north.houses.every(h=>Math.abs(x-h)>=north.width/2+plinth+margin);
     }
     if(inForum(x,z))return true;
     if(x>=-11&&x<=12&&z>=5.65&&z<=10.35)return true;
@@ -40,7 +49,38 @@ const MeridianDistrict = (() => {
     if((z>=-22.8&&z<=22.8&&columns.some(c=>Math.abs(x-c)<1.76))||rows.some(r=>Math.abs(z-r)<1.76))return true;
     return lanes.some(([a,b])=>segment2(x,z,a,b)<1.05**2);
   }
+  function arcade(x,z){
+    if(z<=north.front)return "North arcade";
+    if(z>=rows[3])return "South arcade";
+    if(x<=columns[0])return "West arcade";
+    if(x>=columns[4])return "East arcade";
+    return "";
+  }
+  // Visitors can explore the quay beyond the NPC street network. Do not cut across the millrace.
+  function walkable(x,z,event="none"){
+    if(z<=north.front||!arcade(x,z))return street(x,z);
+    if(x<quay.west+margin||x>quay.east-margin)return false;
+    if(z>quay.south-margin){
+      // The shore and gangway meet without an inset across the shared edge.
+      if(!(Math.abs(x-gangway.x)<=gangway.w/2-margin&&z<=gangway.z+gangway.d/2-margin)&&!onDeck(x,z,pier,-margin))return false;
+    }
+    if(z>canal.head-margin&&x>canal.west-canal.rim/2-margin&&x<canal.east+canal.rim/2+margin&&!onBridge(z,margin))return false;
+    if(quayTrees.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.23+margin)||
+      quayPalms.some(([cx,cz,s])=>Math.hypot(x-cx,z-cz)<.32*s+margin)||inBox(x,z,-31,-2,2.7,1.28,margin))return false;
+    if(z>=rows[3]){
+      if(freight.some(p=>inBox(x,z,p.x,p.z,p.jar?.9:1.07,p.jar?.9:.97,margin))||
+        bollards.some(p=>Math.hypot(x-p.x,z-p.z)<.32+margin)||Math.hypot(x+34,z-30)<2.9+margin)return false;
+      if(event==="shipment"&&inBox(x,z,17.8,25.9,4.4,.86,margin))return false;
+      if(event==="bout"&&inBox(x,z,-21,25.55,3.8,1.9,margin))return false;
+    }
+    return true;
+  }
   function terrain(x,z){
+    if(x>=canal.west-.6&&x<=canal.east+.6&&onBridge(z))return canal.deckY;
+    if(z>25){
+      if(inBox(x,z,-1,26.8,71.8,1.3))return .23;
+      if(onDeck(x,z,gangway)||onDeck(x,z,pier))return .13;
+    }
     const a=Math.abs(x);
     if(a>11.8||z< -18.5||z> -7.5)return .05;
     if(a>=3.77&&a<=7.74&&z>=-15.35&&z<=-9.90)return 1.29+.34*Math.min(2,Math.floor((a-3.77)/1.35));
@@ -79,10 +119,10 @@ const MeridianDistrict = (() => {
     }
     return true;
   }
-  function spawn(a,p,bodies){
+  function spawn(a,p,bodies,allowed=street){
     for(let i=0;i<900;i++){
       const t=i*2.399963, radius=.18*Math.sqrt(i), x=p.x+Math.sin(t)*radius,z=p.z+Math.cos(t)*radius;
-      if(walkable(x,z)&&terrain(x,z)<1.05&&clear({...a,x,z},x,z,bodies)){a.x=x;a.z=z;return;}
+      if(allowed(x,z)&&terrain(x,z)<1.05&&clear({...a,x,z},x,z,bodies)){a.x=x;a.z=z;return;}
     }
     throw Error("No free pedestrian space near this entrance.");
   }
@@ -90,7 +130,7 @@ const MeridianDistrict = (() => {
     if(bodies.some(b=>b!==a&&segment2(b.x,b.z,a,p)<(a.r+b.r+.025)**2))return false;
     const steps=Math.max(1,Math.ceil(distance(a,p)/.35));
     for(let i=1;i<=steps;i++){const x=a.x+(p.x-a.x)*i/steps,z=a.z+(p.z-a.z)*i/steps;
-      if(!walkable(x,z)||terrain(x,z)>1.05)return false;}
+      if(!street(x,z)||terrain(x,z)>1.05)return false;}
     return true;
   }
   // Parking is a short final walk, not another indefinitely replanned journey.
@@ -110,13 +150,15 @@ const MeridianDistrict = (() => {
     if(!clear(a,x,z,bodies)){a.rest={x:a.x,z:a.z};return false;}
     a.heading=Math.atan2(dx,dz);a.phase+=d*k*3.1;a.x=x;a.z=z;return true;
   }
-  const pavement=new Map(),cell=(x,z)=>(x+40)*64+z+34;
-  for(let x=Math.ceil(north.west);x<=Math.floor(north.east);x++)for(let z=Math.ceil(north.back);z<=26;z++){
-    if(walkable(x,z)&&terrain(x,z)<1.05)pavement.set(cell(x,z),{x,z,links:[]});
+  const pavement=new Map(),landings=[],cell=(x,z)=>(x+40)*128+z+34;
+  for(let x=Math.ceil(quay.west);x<=Math.floor(quay.east);x++)for(let z=Math.ceil(quay.back);z<=pier.z+pier.d/2;z++){
+    if(terrain(x,z)>=1.05)continue;
+    if(street(x,z))pavement.set(cell(x,z),{x,z,links:[]});
+    if(walkable(x,z))landings.push({x,z});
   }
   for(const p of pavement.values())for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
     const q=pavement.get(cell(p.x+dx,p.z+dz));
-    if(q&&walkable(p.x+dx/2,p.z+dz/2)&&terrain(p.x+dx/2,p.z+dz/2)<1.05)p.links.push(q);
+    if(q&&street(p.x+dx/2,p.z+dz/2)&&terrain(p.x+dx/2,p.z+dz/2)<1.05)p.links.push(q);
   }
   function detour(a,target,bodies,companion){
     const radius=companion?Math.max(3.2,distance(a,companion)):Infinity;
@@ -133,7 +175,7 @@ const MeridianDistrict = (() => {
       const key=cell(x,z),p=pavement.get(key);
       if(!p||blocked.has(key)||(companion&&distance(p,companion)>radius))continue;
       const d=distance(a,p);
-      if(d<nearest&&walkable((a.x+x)/2,(a.z+z)/2)&&bodies.every(b=>b===a||segment2(b.x,b.z,a,p)>=(a.r+b.r)**2-1e-8)){start=p;nearest=d;}
+      if(d<nearest&&street((a.x+x)/2,(a.z+z)/2)&&bodies.every(b=>b===a||segment2(b.x,b.z,a,p)>=(a.r+b.r)**2-1e-8)){start=p;nearest=d;}
     }
     if(!start)return [];
     const queue=[start],prev=new Map([[start,null]]);
@@ -181,20 +223,21 @@ const MeridianDistrict = (() => {
     for(const off of [0,.45,-.45,.94,-.94,1.43,-1.43]){
       const yaw=h+off*turn,x=a.x+k*Math.sin(yaw),z=a.z+k*Math.cos(yaw);
       if(companion&&Math.hypot(x-companion.x,z-companion.z)>Math.max(3.2,distance(a,companion)))continue;
-      if(!walkable(x,z)||terrain(x,z)>1.05||!clear(a,x,z,bodies))continue;
+      if(!street(x,z)||terrain(x,z)>1.05||!clear(a,x,z,bodies))continue;
       a.x=x;a.z=z;a.heading=yaw;a.phase+=k*3.1;return k;
     }
     return 0;
   }
-  function walker(p,bodies){const a={r:.36,angle:0,y:0,vy:0,grounded:true};spawn(a,p,bodies);a.y=terrain(a.x,a.z);return a;}
-  function landAt(x,z,bodies){
+  function walker(p,bodies,event){const a={r:.36,angle:0,y:0,vy:0,grounded:true};spawn(a,p,bodies,(x,z)=>walkable(x,z,event));a.y=terrain(a.x,a.z);return a;}
+  function landAt(x,z,bodies,event){
+    if(arcade(x,z)&&walkable(x,z,event)&&clear({x,z,r:.36},x,z,bodies))return walker({x,z},bodies,event);
     let best=null,dist=Infinity;
-    for(const p of pavement.values()){
+    for(const p of landings){
       const d=(p.x-x)**2+(p.z-z)**2;
-      if(d<dist&&clear({...p,r:.36},p.x,p.z,bodies)){best=p;dist=d;}
+      if(d<dist&&walkable(p.x,p.z,event)&&clear({...p,r:.36},p.x,p.z,bodies)){best=p;dist=d;}
     }
     if(!best)throw Error("No open street landing in this district.");
-    return walker(best,bodies);
+    return walker(best,bodies,event);
   }
   function jump(a){
     if(!a.grounded)return;
@@ -202,7 +245,7 @@ const MeridianDistrict = (() => {
     const ahead=terrain(a.x+Math.sin(a.angle)*1.35,a.z-Math.cos(a.angle)*1.35);
     a.mount=ahead>1&&ahead>a.y+.26?.55:0;
   }
-  function walk(a,forward,side,turn,dt,bodies){
+  function walk(a,forward,side,turn,dt,bodies,event){
     // Buttons may request a long step. Subdivide to respect both people and risers.
     const n=Math.max(1,Math.ceil(dt/.025)),h=dt/n;
     for(let i=0;i<n;i++){
@@ -212,7 +255,7 @@ const MeridianDistrict = (() => {
       const k=h*4.8/Math.max(1,Math.hypot(stride,side)),s=Math.sin(a.angle),c=Math.cos(a.angle);
       const tryMove=(x,z)=>{
         const g=terrain(x,z);
-        if(!walkable(x,z)||g>a.y+(a.grounded?.27:.08)||!clear(a,x,z,bodies))return;
+        if(!walkable(x,z,event)||g>a.y+(a.grounded?.27:.08)||!clear(a,x,z,bodies))return;
         a.x=x;a.z=z;
         if(a.grounded&&g<a.y-.28)a.grounded=false;
         if(a.grounded)a.y=g;
@@ -227,6 +270,6 @@ const MeridianDistrict = (() => {
     const hydroKW=9.81*flow*1.4*.60;
     return {windKW,hydroKW,windRate:windKW?wind*.45:0,wheelRate:flow*1.7};
   }
-  return {north,nodes,neighbors,columns,rows,lanes,distance,path,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
+  return {north,quay,canal,pier,gangway,quayTrees,quayPalms,freight,bollards,arcade,nodes,neighbors,columns,rows,lanes,distance,path,street,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
 })();
 if(typeof module!=="undefined")module.exports=MeridianDistrict;

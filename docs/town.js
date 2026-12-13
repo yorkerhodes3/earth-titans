@@ -45,7 +45,7 @@ const MeridianTown=(()=>{
     const old=g.stop;g.stop=(old+1+Math.floor(w.random()*(stops.length-1)))%stops.length;
     const [goal,label]=stops[g.stop];g.label=label;g.goal=goal;g.trip++;
     const n=D.nodes[goal],j=g.members[0].group;
-    const place={x:n.x+((j*7)%13-6)*.66,z:n.z+(j%3-1)*.84};g.spot=D.walkable(place.x,place.z)?place:n;
+    const place={x:n.x+((j*7)%13-6)*.66,z:n.z+(j%3-1)*.84};g.spot=D.street(place.x,place.z)?place:n;
     g.route=D.path(g.node,goal,null,()=>w.random()*.42*Number(w.config.variance));g.wait=0;g.gathered=false;
   }
   function setEvent(w,event){
@@ -84,7 +84,7 @@ const MeridianTown=(()=>{
         const s=Math.sin(leader.heading),c=Math.cos(leader.heading),side=dogWalk?.63:(a.index%2?.88:-.88),trail=dogWalk?.85:.56;
         let target={x:leader.x+side*c-trail*s,z:leader.z-side*s-trail*c};
         const near=D.distance(a,leader);
-        if(!D.walkable(target.x,target.z)||D.terrain(target.x,target.z)>1.05||near>2.5||
+        if(!D.street(target.x,target.z)||D.terrain(target.x,target.z)>1.05||near>2.5||
           (near<1.8&&!D.clear(a,target.x,target.z,w.bodies)))target=leader;
         if(g.gathered&&near<2.35)a.moving=D.settle(a,target,dt*2.7,w.bodies);
         else {

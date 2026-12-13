@@ -47,6 +47,46 @@ test("the observer can round the waterside end houses, walk the rear quay, and s
   advance(Math.PI,12.5);assert.ok(a.z>-21.3&&a.z<-20.9);
   advance(Math.PI/2,9);assert.ok(a.x>-30.5);
 });
+test("the four arcades form a continuous waterfront walk in either direction",()=>{
+  const bodies=D.stationary();
+  // Skirt the lighthouse base and return along the canal to the southern footbridge.
+  const loop=[[-39,-21],[-39,27.5],[-37.5,27.5],[-37.5,25.4],[-31.5,25.4],[-31.5,27.5],
+    [33.5,27.5],[33.5,21],[39,21],[39,27.5],[39,-33.5],[-39,-33.5],[-39,-21]];
+  for(const path of [loop,loop.slice().reverse()]){
+    const a=D.walker({x:path[0][0],z:path[0][1]},bodies);
+    for(const [x,z] of path.slice(1)){
+      a.angle=Math.atan2(x-a.x,a.z-z);
+      D.walk(a,1,0,0,Math.hypot(a.x-x,a.z-z)/4.8,bodies);
+      assert.ok(Math.hypot(a.x-x,a.z-z)<.02,`could not reach ${x}, ${z}`);
+    }
+  }
+});
+test("the observer can approach each waterline from town, but not step off the island or across the millrace",()=>{
+  const bodies=D.stationary();
+  for(const [x,z,yaw,edge] of [[-30,-7,-Math.PI/2,[-39.5,-7]],[30,7,Math.PI/2,[39.5,7]],
+    [15,21,Math.PI,[15,28]],[-27,26,Math.PI,[-27,32.75]]]){
+    const a=D.walker({x,z},bodies);a.angle=yaw;D.walk(a,1,0,0,5,bodies);
+    const inset=Math.hypot(a.x-edge[0],a.z-edge[1]);
+    assert.ok(inset>=a.r&&inset<.55,`stopped ${inset} m from waterline at ${edge}`);
+    const landing=D.landAt(a.x,a.z,bodies);assert.ok(D.distance(a,landing)<.01);
+    assert.equal(D.walkable(...edge),false);
+  }
+  for(const z of [-6,0,10.8,26]){
+    const a=D.walker({x:33,z},[]);a.angle=Math.PI/2;D.walk(a,1,0,0,3,[]);
+    assert.ok(a.x>33.9&&a.x+a.r<34.7);assert.equal(D.walkable(36,z),false);
+    const landing=D.landAt(36,z,[]);assert.ok(landing.x<34.7||landing.x>37.3||D.canal.bridges.some(b=>Math.abs(landing.z-b)<.8));
+  }
+  for(const z of [7,21]){
+    const a=D.walker({x:32,z},[]);a.angle=Math.PI/2;D.walk(a,1,0,0,4/4.8,[]);
+    assert.ok(Math.abs(a.x-36)<.01&&a.grounded);assert.equal(a.y,D.canal.deckY);
+    D.walk(a,1,0,0,2.7/4.8,[]);assert.ok(a.x>38.6&&a.grounded);
+  }
+  for(const [x,z] of [[-12,24.2],[-30,26.55],[-31,-2],[-34,27.4],[32,24],[-20,28.8],[-27,33]])assert.equal(D.walkable(x,z),false);
+  assert.ok(D.walkable(16.9,25.9));assert.equal(D.walkable(16.9,25.9,"shipment"),false);
+  const besideCargo=D.landAt(16.9,25.9,[],"shipment");
+  assert.ok(Math.abs(besideCargo.z-25.9)>.8||Math.abs(besideCargo.x-17.8)>2.6);
+  assert.ok(D.walkable(-21,25.55));assert.equal(D.walkable(-21,25.55,"bout"),false);
+});
 test("crowds have physical space; households gather and disperse without consuming public lots",()=>{
   const w=world(),start=w.groups[0].members;
   assert.deepEqual(start.map(a=>a.job),["wife","husband","their child"]);

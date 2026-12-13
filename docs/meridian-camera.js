@@ -31,7 +31,7 @@ const MeridianCamera = (() => {
         c*=mix(vec3(1.),vec3(.69,.75,.80),shade/9.);
       }
       float detail=1.-smoothstep(22.,78.,depth);
-      if(world.y>-.09&&world.y<.12&&abs(world.x)<40.&&world.z>=${district.north.back}&&world.z<28.) {
+      if(world.y>-.09&&world.y<.12&&world.x>=${district.quay.west}&&world.x<=${district.quay.east}&&world.z>=${district.quay.back}&&world.z<${district.quay.south.toFixed(1)}) {
         vec2 p=world.xz/vec2(.93,.59);p.x+=mod(floor(p.y),2.)*.5;
         p+=.022*vec2(sin(world.z*13.+world.x),cos(world.x*10.+world.z));
         vec2 edge=min(fract(p),1.-fract(p));

@@ -1,6 +1,6 @@
 "use strict";
 const MeridianExplore=(()=>{
-  const {north}=typeof module==="undefined"?MeridianDistrict:require("./district.js");
+  const {quay,pier}=typeof module==="undefined"?MeridianDistrict:require("./district.js");
   const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
   // Fit every corner of the elevated model, not just its footprint at the centre depth.
   function homeRange(width,height){
@@ -19,7 +19,7 @@ const MeridianExplore=(()=>{
     const d=(y-cam.eye[1])/ray[1];
     return d>0&&d<430?[cam.eye[0]+ray[0]*d,y,cam.eye[2]+ray[2]*d]:null;
   }
-  function fitTarget(p){return [clamp(p[0],north.west,north.east),1,clamp(p[2],north.back,32)];}
+  function fitTarget(p){return [clamp(p[0],quay.west,quay.east),1,clamp(p[2],quay.back,pier.z+pier.d/2)];}
   function pair(a,b){return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),angle:Math.atan2(b.y-a.y,b.x-a.x)};}
   // CSS pixels, independent of screen width: a thumb and a wall-display fingertip
   // can both return to neutral without travelling across the scene.
