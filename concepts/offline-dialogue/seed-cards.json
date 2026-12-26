@@ -1,0 +1,67 @@
+{
+  "edition": "meridian-personas-2",
+  "origin": "author-written examples, not live transcripts",
+  "review": "pending",
+  "release": false,
+  "mode": "rehearsal",
+  "phase": "review",
+  "status": "settled",
+  "cards": [
+    {
+      "id": "intake-count", "role": "granary-clerk", "intent": "public-grain",
+      "questions": ["How much grain landed publicly?", "What did the granary take in for public use?"],
+      "requires": ["grain.landed"], "when": {},
+      "statement": "Public grain arrivals, in lots: {grain.landed}.",
+      "perspective": "I put my seal on the intake entry, not on the promise.",
+      "unknown": "Kitchen acceptance is not in my register.", "followUp": "school-meals"
+    },
+    {
+      "id": "compact-kept", "role": "granary-clerk", "intent": "grain-compact",
+      "questions": ["Was the grain compact kept?", "Did both grain signers deliver?"],
+      "requires": ["grain.compacts"], "when": {"grain.compacts": {"registered": 1, "kept": 1}},
+      "statement": "The registered grain compact was kept.",
+      "perspective": "I would still ask for the next handoff.", "unknown": "The compact does not certify a meal.", "followUp": "school-meals"
+    },
+    {
+      "id": "compact-unfilled", "role": "granary-clerk", "intent": "grain-compact",
+      "questions": ["Was the grain compact kept?", "Did both grain signers deliver?"],
+      "requires": ["grain.compacts"], "when": {"grain.compacts": {"registered": 1, "kept": 0}},
+      "statement": "The registered grain compact went unfilled.",
+      "perspective": "I would inspect priority before assigning blame.", "unknown": "The entry does not tell me why someone acted.", "followUp": "public-grain"
+    },
+    {
+      "id": "compact-absent", "role": "granary-clerk", "intent": "grain-compact",
+      "questions": ["Was the grain compact kept?", "Did both grain signers deliver?"],
+      "requires": ["grain.compacts"], "when": {"grain.compacts": {"registered": 0, "kept": 0}},
+      "statement": "There is no registered grain compact in this record.",
+      "perspective": "A conversation alone does not enter my book.", "unknown": "I cannot say what was discussed privately.", "followUp": "public-grain"
+    },
+    {
+      "id": "intake-not-meals", "role": "granary-clerk", "intent": "school-meals",
+      "questions": ["Did the school get both lots?", "So did the school eat?"],
+      "requires": [], "when": {},
+      "statement": "I cannot certify a meal from a granary entry.",
+      "perspective": "The commissioner asks about the last table. I would ask for the kitchen book.",
+      "kinVariant": {"role": "seat-7", "relation": "younger sister", "perspective": "My sister asks about the last table. I would ask for the kitchen book."},
+      "unknown": "No school receipt is available to me.", "followUp": "public-grain"
+    },
+    {
+      "id": "scoop-not-meals", "role": "grain-seller", "intent": "school-meals",
+      "questions": ["Did the school get both lots?", "So did the school eat?"],
+      "requires": ["self.stall"], "when": {},
+      "statement": "I can show you the measure at my stall.",
+      "perspective": "Ask the buyer what was accepted at the door.",
+      "kinVariant": {"role": "ada", "relation": "daughter", "perspective": "I taught my daughter to check the measure. Ask the buyer what was accepted at the door."},
+      "unknown": "I do not hold the school or granary record.", "followUp": null
+    },
+    {
+      "id": "buyer-not-meals", "role": "school-buyer", "intent": "school-meals",
+      "questions": ["Did the school get both lots?", "So did the school eat?"],
+      "requires": ["grain.landed"], "when": {},
+      "statement": "The public arrival count is {grain.landed}. That is a count of lots, not meals.",
+      "perspective": "I would ask for a receiving signature before I paid.",
+      "kinVariant": {"role": "seat-4", "relation": "older brother", "perspective": "My brother may defend a buffer. I still need a receiving signature before I pay."},
+      "unknown": "The school handoff is not modeled.", "followUp": null
+    }
+  ]
+}

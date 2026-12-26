@@ -1,0 +1,79 @@
+{
+  "edition": "meridian-seminar-test-1",
+  "fictional": true,
+  "purpose": "Synthetic graduate-level testers. A learner's analytic habits travel with them; an office's powers, family and mandate do not.",
+  "players": [
+    {
+      "id": "P1", "alias": "Leena", "firstSeat": 1,
+      "formation": "Second-year global affairs master's student in energy governance. Former municipal load-planning fellow; studies who can actually exercise interruptible contracts.",
+      "method": "Sketch a dispatch timeline. Ask which condition makes a booked interval available to someone else.",
+      "negotiation": "Trades certainty of timing for priority. Usually makes a precise conditional offer before asking what it costs.",
+      "blindSpot": "Can mistake a technically feasible schedule for an enforceable undertaking.",
+      "revision": "An absent authorization or a timing mismatch breaks the proposed substitution.",
+      "aiPractice": "Uses a model to generate failure cases, then independently checks units and dates."
+    },
+    {
+      "id": "P2", "alias": "Tomas", "firstSeat": 2,
+      "formation": "Global supply chains master's candidate. Worked with a port cooperative on missing last-mile records; compares dispatch logs and receiving signatures.",
+      "method": "Draw a chain of custody and test whether a claim survives the least observable handoff.",
+      "negotiation": "Offers to cover an overlooked route. Wants a counterpart to name the displaced cargo.",
+      "blindSpot": "Can favor coverage of every bay over severity at a single destination.",
+      "revision": "A traced stock release or a binding service minimum changes which gap matters.",
+      "aiPractice": "Makes an assistant propose rival routes but treats invented waybills as a failed answer."
+    },
+    {
+      "id": "P3", "alias": "Imani", "firstSeat": 3,
+      "formation": "Master's student in rights and public administration. Studied complaint procedures with an island municipal ombuds office.",
+      "method": "Separate standing, notice, a reasoned decision and a material remedy. Ask whose absence changes the conclusion.",
+      "negotiation": "Uses a coalition and an appeal condition rather than a price concession.",
+      "blindSpot": "May treat a hearing as meaningful before testing who could attend it.",
+      "revision": "A worker unable to return before closing defeats a formally equal process.",
+      "aiPractice": "Uses AI to test plain-language notices, never to certify compliance."
+    },
+    {
+      "id": "P4", "alias": "Ravi", "firstSeat": 4,
+      "formation": "Political economy master's candidate researching public grain buffers. Compared two relief programs with different release rules.",
+      "method": "Make the strongest case for both emergency discretion and the distributional cost of hoarding.",
+      "negotiation": "Will defend a politically unpopular reserve, but can be won over by a dated and credible alternative.",
+      "blindSpot": "Discounts present hardship when future supply is uncertain.",
+      "revision": "A demonstrated current shortfall and a feasible replenishment plan shift the balance.",
+      "aiPractice": "Asks models to argue against the apparent consensus, then checks the counterfactual."
+    },
+    {
+      "id": "P5", "alias": "Noemi", "firstSeat": 5,
+      "formation": "Master's student in development finance. Previously reviewed municipal capital projects with uncertain benefits and hard budget clocks.",
+      "method": "Distinguish available credit, capacity and realized service; reverse time weights before endorsing a ranking.",
+      "negotiation": "Prefers small contingent commitments with an observable milestone.",
+      "blindSpot": "A tidy closing balance can obscure the burden on people who cannot wait.",
+      "revision": "A one-round expiry or a missed service window can overturn a positive return.",
+      "aiPractice": "Uses AI for sensitivity questions and checks every numerical comparison independently."
+    },
+    {
+      "id": "P6", "alias": "Emil", "firstSeat": 6,
+      "formation": "Global governance master's candidate trained in trade law and mediation. Helped translate agreements whose parties disputed the meaning of delivery.",
+      "method": "Separate authority, assent, conditions of performance and proof of intent.",
+      "negotiation": "Drafts narrow bargains and insists that each party can decline them.",
+      "blindSpot": "Can overrate precise drafting when the route itself is scarce.",
+      "revision": "An order that is compliant but cannot clear the queue changes the diagnosis.",
+      "aiPractice": "Uses assisted drafting, then challenges the suggested legal power against the governing text."
+    },
+    {
+      "id": "P7", "alias": "Yara", "firstSeat": 7,
+      "formation": "Master's student in food policy and humanitarian evaluation. Investigated discrepancies between procurement records and school meal registers.",
+      "method": "Specify the denominator, destination and missing observation before accepting an impact claim.",
+      "negotiation": "Trades public credit for verifiable access; challenges impressive aggregate headlines.",
+      "blindSpot": "Can treat an absent record as proof of non-delivery.",
+      "revision": "A signed receipt changes the handoff claim, not necessarily the consumption claim.",
+      "aiPractice": "Drafts rival explanations with AI and marks unverified assertions for deletion."
+    },
+    {
+      "id": "P8", "alias": "Jonah", "firstSeat": 8,
+      "formation": "Global health systems master's candidate. Worked on cold-chain logistics exercises involving intermittent power and incomplete facility records.",
+      "method": "Look for joint constraints and mismatched time windows; distinguish a service proxy from an outcome.",
+      "negotiation": "Asks two desks for complementary commitments even when a formal compact cannot join their lanes.",
+      "blindSpot": "Can privilege a visible facility over less visible household needs.",
+      "revision": "Evidence of simultaneous availability or a credible substitute changes the operational recommendation.",
+      "aiPractice": "Checks a model's confident claim by asking for a counterexample with identical aggregate totals."
+    }
+  ]
+}

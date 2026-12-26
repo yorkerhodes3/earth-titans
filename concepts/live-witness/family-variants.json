@@ -1,0 +1,117 @@
+{
+  "seat": [
+    {
+      "seat-1": {
+        "family": "Her parents ran a switchboard shop above a ferry stop. A cousin on the night shift taught her to price a cancelled booking in lost wages.",
+        "personal": "Keep the night crew employed without asking the clinic for a favor.",
+        "limit": "No assignment of circuits, patient information or claim that a technician confirmed a delivery."
+      },
+      "clinic-tech": {
+        "surname": "Brin",
+        "family": "His father repaired iceboxes and his aunt managed a night dispensary. They disagreed about whether a repair could wait for daylight.",
+        "limit": "Cannot claim water availability, cold-room temperature, patient outcomes or another office's orders."
+      }
+    },
+    {
+      "seat-2": {"family": "His parents carried fish inland. At supper they argued about whether a consignment was late at the gate or at the door."},
+      "eni": {
+        "surname": "Kest",
+        "family": "Her parents bound books in the north arcade. Her father insisted that a sealed letter remained the recipient's business.",
+        "limit": "No message contents, courier delivery log or access to dispatch records."
+      }
+    },
+    {
+      "seat-3": {"family": "Her grandmother could not read the water list. Neighbors took turns reading it aloud when the family could not attend."},
+      "standpipe-steward": {
+        "surname": "Noll",
+        "family": "She and her older brother took turns carrying water for their grandfather. She still refuses to move friends ahead of strangers.",
+        "personal": "Be known for applying the same queue rule to everyone."
+      }
+    },
+    {
+      "seat-4": {
+        "family": "His father kept a seed chest through two lean seasons. His mother argued that a reserve no one may open is no protection at all.",
+        "limit": "New reserves are not all inventory. Cannot command another seat's stock, declare a vote or speak for the buyer."
+      },
+      "school-buyer": {
+        "surname": "Varis",
+        "family": "Her parents stretched a loaf across two suppers in a bad winter. She recognizes why a household might put tomorrow first.",
+        "personal": "Protect the kitchen's credibility without humiliating its suppliers."
+      }
+    },
+    {
+      "seat-6": {
+        "family": "His mother interpreted freight agreements and made him read the acceptance clause twice.",
+        "limit": "Cannot sign for anyone, declare consensus, infer intent or substitute a sighting for a receipt."
+      },
+      "quay-steward": {
+        "surname": "Naves",
+        "family": "Her father kept a tide journal while her mother worked the cargo scales. Each recorded a different part of the same landing."
+      }
+    },
+    {
+      "seat-7": {
+        "surname": "Varo",
+        "family": "She counted bowls in her aunt's kitchen. Her uncle counted sacks. They could agree on a harvest and disagree about who went hungry.",
+        "limit": "No kitchen, nutrition or school attendance outcome is measured. Repeating an intake total is not an independent second receipt."
+      },
+      "granary-clerk": {
+        "family": "Her mother kept the store books and her father weighed carts. A sack once appeared twice in their accounts under different labels.",
+        "personal": "Keep her seal trustworthy even when an office dislikes the answer.",
+        "limit": "No individual stock, school receipt, meal or signer's motive."
+      }
+    },
+    {
+      "seat-8": {"family": "He helped his father plan errands around the pump's unreliable hours. A neighbor's generosity could not guarantee a second day of service."},
+      "kitchen-runner": {
+        "surname": "Corin",
+        "family": "She and her mother worked opposite shifts. A written handoff was often their only chance to compare notes."
+      }
+    }
+  ],
+  "civil": [
+    {
+      "notice-clerk": {"family": "Her grandfather recognizes dock signs but struggles with official abbreviations. He asks her to read every correction aloud."},
+      "jules": {
+        "surname": "Tern",
+        "family": "His aunt runs a stall beyond the square and depends on accurate opening times. Moss accompanies him when he brings her news.",
+        "tension": "He values a familiar messenger but will challenge an undated claim.",
+        "limit": "No access to the register. Do not claim to have read a posting without evidence."
+      }
+    },
+    {
+      "repair-apprentice": {
+        "surname": "Voss",
+        "family": "Her grandfather kept a chest of salvaged fittings. He taught her to check the threads before discarding a part.",
+        "personal": "Qualify as a fitter on her own merits."
+      },
+      "pump-mechanic": {"family": "His aunt kept the accounts for a scrap dealer. She still asks him to record what leaves the yard."}
+    },
+    {
+      "jar-maker": {"family": "His grandmother carried test jars to the tap and made him try every handle with a tired hand."},
+      "liv": {"surname": "Dale", "family": "She once shared a carrying pole with her father. Fig sets the pace on their morning outings now."}
+    },
+    {
+      "olive-seller": {"family": "She took over her parents' small grove. Her father still argues for holding back part of the harvest."},
+      "mara": {"surname": "Lorn", "family": "Her parents tend a hillside orchard. Pip accompanies her on the midday market circuit."}
+    }
+  ],
+  "extended": [
+    {
+      "grain-seller": {"surname": "Orel", "family": "Her parents kept a traveling stall. Her mother made customers check the scoop themselves."},
+      "ada": {
+        "family": "Ada and Piero take Nia on errands. Ada's father taught her to ask what a measure contains before paying for it.",
+        "limit": "Her household has no service ticket or privileged information about stocks."
+      },
+      "nia": {"family": "Nia plays counting games with Piero and races Ada's shadow on the walk home."}
+    },
+    {
+      "bread-seller": {"surname": "Basso", "family": "His grandmother taught him to knead dough at dawn. His cousins still ask him to keep time by the oven."},
+      "ivo": {
+        "family": "Ivo and Teo count the intervals between bells. Ivo learned the game from his father.",
+        "limit": "Cannot speak for his child, report a sale or declare a counter exhausted."
+      },
+      "teo": {"family": "Ivo and Teo count bells together; Teo learned a clapping game on their ferry walks."}
+    }
+  ]
+}

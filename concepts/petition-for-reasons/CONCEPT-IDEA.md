@@ -1,0 +1,13 @@
+# Concept idea | Petition for reasons: who must answer?
+
+**Status:** Proposed institutional experiment; not an appeal feature in the game. **Audience:** students studying due process, distribution and the limits of institutional mandates. [Backlog rank and dependencies](../BACKLOG-REVIEW.md#recommended-order).
+
+**Teaching question.** A resident can speak on the street and a delegation can challenge a claim on the floor. Neither means an office owes the resident an answer. Would a right to reasons change the *next* negotiation even when nobody receives an additional lot?
+
+**One classroom scene.** The standpipe fell short of its public target. A steward asks, “Which queue rule was applied, and who could change it next round?” A student sponsors the petition during the settled round's review. One seat identifies the receipt, explains whether its office has authority, and names either a permissible prospective action or the limit of its authority. “I can move to change the queue; I cannot award you a cistern” is a substantive answer. The steward is a fictional standpoint, not a ninth seat or a claim to speak for a real community.
+
+**What is new.** The [current civic lens](../../FIELD-MANUAL.md#read-the-same-settlement-six-ways) distinguishes an open objection window from delegated priority. The proposed addition is a visible disposition: **heard with reasons**, **referred to the next hearing**, or **no competent office identified**. None means “remedy delivered.” A sponsor may use their ordinary intervention in the next hearing to seek a rule change. Do not grant a second order, compel another seat's signature, rewrite a filed result, or circumvent a closed executive queue. After the final round or ecological stop, record the unanswered question in debrief only.
+
+**Test the institution, not the actor.** First use the same open-floor receipt and same steward question at two paper tables. Give both one minute of the existing review time. One uses today's free discussion; the other must record a disposition and the office's reason. Hold cargo, orders and queue fixed. Then swap sponsors. For the adverse case, use a receipt settled under delegated priority: can the group distinguish a deferred petition from permission to appeal that allocation now?
+
+**Decision gate (proposed).** Continue only if at least three of four pairs can name the duty-holder or its absence, distinguish reasons from material relief, and identify what evidence could show a later remedy. Drop or revise if the petition routinely displaces a delegation's turn or is mistaken for a rights-compliance score. Have the next cohort critique who selected the petitioner; private testimony, identity collection and AI rulings are outside scope.

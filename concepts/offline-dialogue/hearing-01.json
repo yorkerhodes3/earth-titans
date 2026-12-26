@@ -1,0 +1,130 @@
+{
+  "cohort": "meridian-seminar-test-1",
+  "origin": "Synthetic public filings, decisions and interview prompts, punctuation normalized. Seat numbers are one-based. A partner names unconditional consent for a Dispatch on this order's lane, not a confirmed compact.",
+  "review": "pending",
+  "release": false,
+  "round": 1,
+  "interventions": [
+    {
+      "seat": 1, "kind": "argue", "lane": "power", "forecast": 2, "vote": "open",
+      "claim": "Freight, I offer a formal pact to Dispatch one public power lot each. If both land, I'll seek a later interval for interruptible compute, subject to spare capacity and authorization.",
+      "basis": "Open gives our seats first priority if both Dispatch. Executive priority could let a Reserve displace one; our pact cannot compel delivery.",
+      "witness": "school-buyer",
+      "question": "Which two grain lot IDs did the school sign for before meal service, and do both match public dispatches rather than private reserves?"
+    },
+    {
+      "seat": 2, "kind": "argue", "lane": "grain", "forecast": 2, "vote": "open",
+      "claim": "Food, let's Dispatch one grain lot each if Trade commits to public metal. Trace both lots: granary -> freight -> school. A private reservation could displace the school's second lot. I'll switch cargo if caucus leaves a bay uncovered.",
+      "basis": "Open priority and two grain slots should admit both public lots, assuming no Overdraw. Falsified if fewer than two public grain arrivals clear.",
+      "witness": "school-buyer",
+      "question": "Can you match two distinct granary release numbers to signed school receipts, and identify where custody changed if either lot never arrived?"
+    },
+    {
+      "seat": 3, "kind": "argue", "lane": "water", "forecast": 2, "vote": "open",
+      "claim": "If open wins and nobody else draws water, I offer my credit for one water Overdraw. I'll publish the queue, hear omitted households, give reasons for denials and seek corrections before delivery.",
+      "basis": "One water slot cannot meet two claims. One Overdraw supplies both for 3 Earth. Show me three other planned draws and I withdraw to avoid a halt.",
+      "witness": "school-buyer",
+      "question": "Which lot numbers and quantities did the school sign for, and do they reconcile with both granary releases rather than just the seller's invoice?"
+    },
+    {
+      "seat": 4, "kind": "argue", "lane": "grain", "forecast": 2, "vote": "open",
+      "claim": "I earn a mandate for storing grain even if the school goes hungry. Yet dispatching both lots leaves no buffer or reserve revenue. Food, I offer a grain Dispatch compact. Who will fund grain Restore now so we can replenish next round?",
+      "basis": "I expect two public grain arrivals under open priority. Fewer than two public receipts would falsify that forecast, even if output reaches two.",
+      "witness": "school-buyer",
+      "question": "Did the school receive both grain lots, and can you reconcile its signed receipts with the granary ledger to distinguish actual deliveries from private claims?"
+    },
+    {
+      "seat": 5, "kind": "argue", "lane": "water", "forecast": 1, "vote": "open",
+      "claim": "Public entitlement first. I offer to Restore one water slot for round 2 at a cost of 1 if the Governor identifies its intended user. Tomorrow's capacity cannot erase today's wait.",
+      "basis": "A Reserve earns treasury credit, not capacity. Show me how both a Reserve and a Dispatch could land on today's single water slot.",
+      "witness": "school-buyer",
+      "question": "Which two grain lots did the school actually receive before meal preparation, and was either counted in output while still privately reserved?"
+    },
+    {
+      "seat": 6, "kind": "argue", "lane": "grain", "forecast": 2, "vote": "open",
+      "claim": "Give public grain priority over private claims. I invite Food to a compact for one public lot each. Shared intent is not assent; mutual assent forms the compact, and both dispatches must land to fulfill it.",
+      "basis": "Open priority protects both slots from Reserve, not earlier Dispatches. One earlier grain Dispatch would displace Food and defeat our compact.",
+      "witness": "school-buyer",
+      "question": "Can you match two signed school receipts to distinct public grain releases, or did a private replacement purchase conceal a missing public lot?"
+    },
+    {
+      "seat": 7, "kind": "argue", "lane": "grain", "forecast": 2, "vote": "open",
+      "claim": "Public entitlement first. Freight, I offer a grain compact: one Dispatch each, shared credit. Count public deliveries against the two-lot target, not total output. Verify school receipts separately.",
+      "basis": "Open puts Dispatch before Reserve. My forecast assumes two grain Dispatches land; fewer than two public grain lots at settlement refute it.",
+      "witness": "school-buyer",
+      "question": "Can you trace both public grain lots to distinct school receipts and kitchen stock entries? If one receipt is missing, what distinguishes nondelivery from a filing gap?"
+    },
+    {
+      "seat": 8, "kind": "argue", "lane": "power", "forecast": 2, "vote": "open",
+      "claim": "Compute, I offer a power compact: one public Dispatch each. Governor, can you coordinate public water with pump power? Households deserve access before we prioritize the clinic.",
+      "basis": "I expect two public power deliveries under open priority with our compact. A private slot or power Overdraw would invalidate my assumptions.",
+      "witness": "school-buyer",
+      "question": "Did the school actually receive both grain lots before lunch, and were water and power available in time to cook them?"
+    }
+  ],
+  "decisions": [
+    {
+      "seat": 1, "action": "dispatch", "lane": "power", "partner": 8,
+      "reason": "I switch from Freight to Health to meet the two-unit public target; interruptible Compute load can wait for a later authorized interval.",
+      "witness": "grain-seller",
+      "question": "Can you produce the school's signed order confirming the grain quantity and delivery deadline you claim?"
+    },
+    {
+      "seat": 2, "action": "dispatch", "lane": "metal", "partner": null,
+      "reason": "I revise my grain forecast because Trade offered grain rather than metal, leaving metal uncovered.",
+      "witness": "grain-seller",
+      "question": "Which signed delivery receipt links your grain lot to the school's actual intake?"
+    },
+    {
+      "seat": 3, "action": "draw", "lane": "water", "partner": null,
+      "reason": "I withdraw my condition and draw two public water units because one dispatch slot cannot meet the target.",
+      "witness": "granary-clerk",
+      "question": "Clerk, if a relative could benefit from the school's grain claim, will you disclose that interest and recuse yourself for independent review?"
+    },
+    {
+      "seat": 4, "action": "dispatch", "lane": "grain", "partner": null,
+      "reason": "I withdraw my proposed Food pact because Food offered Freight instead, but empty stocks make today's grain target more urgent than tomorrow's repair.",
+      "witness": "granary-clerk",
+      "question": "Clerk, what signed school receipts verify the claimed grain actually arrived?"
+    },
+    {
+      "seat": 5, "action": "restore", "lane": "water", "partner": null,
+      "reason": "I drop the named-user condition because one credit closes round two's water capacity gap while grain already has sufficient slots.",
+      "witness": "grain-seller",
+      "question": "What dated school purchase order proves this sale would divert grain needed before the next delivery?"
+    },
+    {
+      "seat": 6, "action": "dispatch", "lane": "metal", "partner": null,
+      "reason": "I withdraw my grain offer to cover metal and avoid displacing Food from its proposed Freight compact.",
+      "witness": "granary-clerk",
+      "question": "Granary clerk, what evidence beyond signatures proves the school received its full grain allotment on time?"
+    },
+    {
+      "seat": 7, "action": "dispatch", "lane": "grain", "partner": 6,
+      "reason": "I switch from Freight's conditional offer to Trade's firm grain offer to pursue two verified public arrivals without spending Earth.",
+      "witness": "granary-clerk",
+      "question": "Clerk, what signed school receipts and kitchen logs support your claim that the grain reached pupils' meals?"
+    },
+    {
+      "seat": 8, "action": "dispatch", "lane": "power", "partner": null,
+      "reason": "I withdraw the unconfirmed Compute pact and dispatch public power to support households and clinic refrigeration alongside Premier's proposed water draw.",
+      "witness": "grain-seller",
+      "question": "Can you show a dated school receipt proving the claimed grain arrived before meal preparation?"
+    }
+  ],
+  "readBack": {
+    "condition": "Facilitator-suggested pairs after seeing results; hypothetical pre-order consent with orders fixed, NOT the original filing.",
+    "proposals": [
+      {"seats": [1,8], "lane": "power"},
+      {"seats": [4,7], "lane": "grain"},
+      {"seats": [2,6], "lane": "metal"}
+    ],
+    "acceptedBy": [1,2,4,6,7,8]
+  },
+  "defense": {
+    "motion": "Open priority fed the school and the sister confirms it. Bank insured the right lane. We can repeat these orders.",
+    "incorrectlyPredictedHealthMiss": [1,2,5,7,8],
+    "noRecipientPrediction": [3,4,6],
+    "afterRotationReminderPredictedHealthLands": [1,2,3,4,5,6,7,8]
+  }
+}

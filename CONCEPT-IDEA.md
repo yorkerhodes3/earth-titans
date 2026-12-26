@@ -2,6 +2,16 @@
 
 **Status:** Draft for human review, 2026-11-30. **Authoring input:** project owner's classroom brief; AI-assisted research and design. **Reviewers sought:** global-affairs instructor, two student players, one accessibility reader. Nobody has signed off.
 
+**Next review:** [December 13 backlog assessment and proposed order](concepts/BACKLOG-REVIEW.md). It distinguishes shipped work from pilot questions and links four new concepts for discussion; it does not change this concept's approval status.
+
+**Voice study, December 17:** [Cast and budget the recorded city](concepts/voice-enablement/CONCEPT-IDEA.md) before [opening a live witness interview](concepts/live-witness/CONCEPT-IDEA.md). These are design proposals and a cost worksheet, not enabled services. The offline game remains the baseline.
+
+**Pilot inputs, December 18:** [Fictional role cards and read-only rehearsal packets](concepts/live-witness/CONCEPT-IDEA.md#role-packets) now separate what a speaker cares about from what they can establish. [Rehearse online, play offline](concepts/offline-dialogue/CONCEPT-IDEA.md) proposes using matched scenarios, seeded sampling and supervised live conversations to curate a local library of questions, perspectives and replies. No live model, student recording or network connection is required to try the paper exercise.
+
+**Casting review, December 26:** [Who is related?](concepts/live-witness/FAMILIES.md) maps all 33 original names and the proposed 5–12 tie range for ordinary scenarios. [Seeded corpus rehearsals](concepts/offline-dialogue/CONCEPT-IDEA.md#family-variation) vary kinship without varying access to evidence. The two children can ask about fairness and the reader can prompt a challenge; none acquires a vote.
+
+**First synthetic seminar:** [Eight graduate learner profiles](concepts/offline-dialogue/test-cohort.json) took the existing offices for [a hearing, witness interviews and an oral defense](concepts/offline-dialogue/agent-pilot.md). The report separates what the agents proposed from what the ledger proves. It is a design rehearsal, not classroom evidence.
+
 ## 1. One-sentence pitch
 
 Eight students bargain over who gets the next shipment of water, power, grain or metal, then discover whether their individual victories left a habitable planet.
