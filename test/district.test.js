@@ -1,10 +1,115 @@
 "use strict";
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
+const {readFileSync}=require("node:fs"), {runInNewContext}=require("node:vm");
 const Cloth=require("../docs/meridian-cloth.js");
 const D=require("../docs/district.js"), S=require("../docs/residents.js"), T=require("../docs/town.js"), Setup=require("../docs/setup.js");
+const Crowd=require("../docs/crowd.js"), StreetLines=require("../docs/street-lines.js");
 const world=(options={},halted=false)=>S.create([2,2,2,1],[1,2,2,0],halted,"partial",{...Setup.defaults,...options});
 const seconds=(w,n)=>{for(let i=0;i<Math.round(n*20);i++)S.step(w,.05);};
+const art=runInNewContext(readFileSync(require.resolve("../docs/meridian-art.js"),"utf8")+"\nMeridianArt",
+  {MeridianDistrict:D,MeridianCloth:Cloth,MeridianCrowd:Crowd,MeridianStreetLines:StreetLines,MeridianStreets:S});
+const points=v=>Array.from({length:v.length/6},(_,i)=>v.slice(i*6,i*6+3));
+const span=(vertices,axis)=>Math.max(...vertices.map(p=>p[axis]))-Math.min(...vertices.map(p=>p[axis]));
+function harborFrame(w,t){
+  w.time=t;
+  return points(art.dynamicWorld(w,0,[],t,{poses:new Map()}).v).filter(([, ,z])=>z>25);
+}
+const sailboatFrame=(w,t)=>harborFrame(w,t).filter(([x,,z])=>z>D.quay.south&&x>D.pier.x+D.pier.w/2&&x<D.cargoLanding.x-2);
+
+test("the merchant rig clears the canal and the sailing loop stays between the bowsprit and pontoon",()=>{
+  const scene=art.staticWorld();
+  const tableFront=Math.max(...points(scene.v.slice(scene.environmentEnd,scene.tableEnd)).map(p=>p[2]));
+  const ship=points(scene.v.slice(scene.tableEnd,scene.rigidLength)).filter(([x,,z])=>x>0&&z>D.quay.south);
+  const bow=Math.min(...ship.map(p=>p[0]));
+  assert.ok(ship.every(([x,,z])=>x<D.canal.west&&z<tableFront));
+  for(const s of [-1,1]){
+    const rig=ship.filter(([x,y])=>s*(x-D.cargoLanding.x)>1&&y>4);
+    assert.ok(span(rig,0)>3,"a broad sail on each side of the crane");
+  }
+  const dock=D.pier.z+D.pier.d/2;
+  const w=world({visitors:0});
+  w.people=[];
+  const travel=[];
+  for(let t=0;t<=144;t+=4){
+    const harbor=harborFrame(w,t).filter(p=>p[2]>D.quay.south);
+    const moored=harbor.filter(p=>p[0]<D.pier.x+D.pier.w/2);
+    const sailing=harbor.filter(p=>p[0]>=D.pier.x+D.pier.w/2&&p[0]<D.cargoLanding.x-2);
+    assert.ok(moored.some(([x,y,z])=>y<-.8&&z>dock&&Math.abs(x-D.pier.x)<1));
+    assert.ok(moored.every(([,y,z])=>y>=D.pier.y-.1||z>dock));
+    assert.ok(sailing.some(([,y])=>y>1));
+    assert.ok(sailing.every(([x,,z])=>x<bow&&z>D.quay.south+2&&z<tableFront));
+    travel.push(sailing.reduce((x,p)=>x+p[0],0)/sailing.length);
+  }
+  assert.ok(Math.max(...travel)-Math.min(...travel)>18,"the sailing boat must travel across the basin");
+});
+
+test("a becalmed sailboat can bob but does not sail away or trail a wake",()=>{
+  const w=world({visitors:0,wind:0});
+  const footprint=t=>{
+    const boat=sailboatFrame(w,t);
+    return [Math.min(...boat.map(p=>p[0])),Math.max(...boat.map(p=>p[0]))];
+  };
+  const [stern,bow]=footprint(0);
+  assert.ok(bow-stern>5&&bow-stern<6,"only the hull and rudder, without a wake");
+  assert.deepEqual(footprint(36),[stern,bow]);
+});
+
+test("both sailboat benches have open footwells with boots below seat height",()=>{
+  const boat=sailboatFrame(world({visitors:0,wind:0}),0);
+  // The calm boat starts level, pointing east. Probe the horizontal surfaces from above.
+  function surface(x,z){
+    let top=-Infinity;
+    for(let i=0;i<boat.length;i+=3){
+      const tri=boat.slice(i,i+3);
+      if(!tri.every(p=>p[1]===tri[0][1]))continue;
+      const edges=tri.map(([a,,b],j)=>{
+        const [c,,d]=tri[(j+1)%3];
+        return (c-a)*(z-b)-(d-b)*(x-a);
+      });
+      if(edges.every(n=>n>=0)||edges.every(n=>n<=0))top=Math.max(top,tri[0][1]);
+    }
+    return top;
+  }
+  for(const x of [-.26,1.76]){
+    const seat=surface(x,33.27),floor=surface(x+.51,33.27);
+    assert.ok(floor> -1.85&&seat-floor>.3&&seat-floor<.55);
+    for(const z of [33.45,33.65]){
+      const boot=surface(x+.51,z);
+      assert.ok(boot>floor&&boot<floor+.18);
+    }
+  }
+});
+
+test("the blade follows both bends of the sailing loop and the tiller swings opposite it",()=>{
+  const w=world({visitors:0});
+  const straight=sailboatFrame(w,0).filter(([x,y])=>x< -1.35&&y> -1.75);
+  assert.ok(straight.length&&straight.every(([, ,z])=>Math.abs(z-33.35)<.1));
+  // The boat heads south at the east bend and north at the west bend.
+  for(const [t,cx,heading] of [[35.7,13.9,1],[107.1,-10.9,-1]]){
+    const boat=sailboatFrame(w,t);
+    const blade=boat.filter(([,y,z])=>heading*(35.7-z)>2.85&&y> -1.75);
+    assert.ok(blade.length&&blade.every(([x])=>heading*(cx-x)>.13),"blade trails inside the turn");
+    assert.ok(boat.some(([x,y,z])=>heading*(35.7-z)>1.5&&y> -1.02&&heading*(x-cx)>.5),"grip moves outboard");
+  }
+});
+
+test("a late shipment call lifts small crates from the hold and leaves two tiers on the quay",()=>{
+  const w=world({visitors:0}),landing=D.cargoLanding,start=37;
+  w.time=start;T.setEvent(w,"shipment");
+  const load=fraction=>harborFrame(w,start+fraction*(w.eventEnd-start)).filter(([x])=>Math.abs(x-landing.x)<1);
+  const hold=load(0).filter(([,y,z])=>y<0&&z>D.quay.south);
+  const crossing=load(.1).filter(([,y,z])=>y>2&&y<4&&z>D.quay.south&&z<D.quay.south+2);
+  const ashore=fraction=>load(fraction).filter(([,y,z])=>y<2&&Math.abs(z-landing.z)<=landing.d/2+.001);
+  const first=ashore(.2),last=ashore(.95);
+  assert.ok(span(hold,0)>0&&span(hold,0)<1&&span(hold,2)<1);
+  assert.ok(Math.abs(span(crossing,0)-span(hold,0))<.001);
+  assert.ok(Math.abs(span(first,0)-span(hold,0))<.001);
+  assert.equal(Math.min(...first.map(p=>p[1])),D.terrain(landing.x,landing.z));
+  assert.ok(span(last,0)>span(first,0)&&Math.abs(span(last,1)-2*span(first,1))<.001);
+  assert.ok(!D.walkable(landing.x,landing.z,w.event));
+  T.setEvent(w,"none");assert.ok(D.walkable(landing.x,landing.z,w.event));
+});
 
 test("head-on moves do not tunnel, and the same footprint protects the walking observer",()=>{
   const player=D.walker({x:0,z:0},[]),npc={x:0,z:-1.6,r:.36,phase:0};
@@ -71,6 +176,14 @@ test("the observer can approach each waterline from town, but not step off the i
     const landing=D.landAt(a.x,a.z,bodies);assert.ok(D.distance(a,landing)<.01);
     assert.equal(D.walkable(...edge),false);
   }
+  // The gangway slopes from the quay down to the floating pier, which rides near boat-deck height.
+  const down=D.walker({x:-27,z:26},bodies);down.angle=Math.PI;D.walk(down,1,0,0,5,bodies);
+  assert.ok(down.grounded&&down.y===D.pier.y&&D.pier.y< -.9&&D.pier.y> -1.4);
+  assert.ok(D.terrain(-27,28.5)<.23&&D.terrain(-27,28.5)>D.pier.y);
+  D.walk(down,-1,0,0,1,bodies);assert.ok(down.z<28&&Math.abs(down.y-.23)<1e-9);
+  assert.equal(D.walkable(-25.9,29.5),false);
+  assert.equal(D.walkable(-25.9,31.1),false);
+  assert.equal(D.walkable(-25.9,31.5),true);
   for(const z of [-6,0,10.8,26]){
     const a=D.walker({x:33,z},[]);a.angle=Math.PI/2;D.walk(a,1,0,0,3,[]);
     assert.ok(a.x>33.9&&a.x+a.r<34.7);assert.equal(D.walkable(36,z),false);

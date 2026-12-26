@@ -50,7 +50,7 @@ const MeridianTown=(()=>{
   }
   function setEvent(w,event){
     if(event!=="none"&&!Object.hasOwn(events,event))throw Error("Unknown convening event.");
-    w.event=event;w.eventEnd=event==="none"?0:w.time+90;
+    w.event=event;w.eventStart=w.time;w.eventEnd=event==="none"?0:w.time+90;
     w.groups.forEach((g,i)=>{
       // Rejoin a nearby street junction before turning toward a new destination.
       if(g.route.length&&D.distance(g.guide,D.nodes[g.route[0]])<D.distance(g.guide,D.nodes[g.node]))g.node=g.route[0];

@@ -6,7 +6,10 @@ const MeridianDistrict = (() => {
   const north={west:quay.west,east:quay.east,back:quay.back,front:rows[0]+1.95,
     houses:Array.from({length:8},(_,i)=>-32+i*9),houseZ:-27,width:5.8,depth:4.2};
   const canal={west:34.7,east:37.3,head:-8,rim:.27,bridges:[7,21],halfDeck:.8,deckY:.25};
-  const pier={x:-22.4,z:31,w:14,d:3.5},gangway={x:-27,z:28.9,w:2.2,d:3};
+  // The pier is a floating pontoon near boat-deck height; the gangway hinges at the quay and rests on it.
+  const pier={x:-22.4,z:31,w:14,d:3.5,y:-1.1},gangway={x:-27,z:29.2,w:2.2,d:3.6,top:quay.south,topY:.23};
+  const gangwayY=z=>gangway.topY+(pier.y-gangway.topY)*Math.min(1,Math.max(0,(z-gangway.top)/(gangway.z+gangway.d/2-gangway.top)));
+  const cargoLanding={x:26.5,z:26.65,w:1.72,d:.86};
   const freight=Array.from({length:16},(_,i)=>({x:-12+(i%8)*3.1,z:24.2+Math.floor(i/8)*1.25,jar:i%4===0})).filter((p,i)=>p.jar||i%3);
   const bollards=Array.from({length:12},(_,i)=>({x:-36+6*i,z:26.55}));
   const quayTrees=[[-34,16],[34,-17],[34,1],[-33,-9]],quayPalms=[[-31,24,1.1],[32,24,1.2]];
@@ -62,7 +65,10 @@ const MeridianDistrict = (() => {
     if(x<quay.west+margin||x>quay.east-margin)return false;
     if(z>quay.south-margin){
       // The shore and gangway meet without an inset across the shared edge.
-      if(!(Math.abs(x-gangway.x)<=gangway.w/2-margin&&z<=gangway.z+gangway.d/2-margin)&&!onDeck(x,z,pier,-margin))return false;
+      const dx=Math.abs(x-gangway.x),end=gangway.z+gangway.d/2;
+      if(!(dx<=gangway.w/2-margin&&z<=end-margin)&&!onDeck(x,z,pier,-margin))return false;
+      // Keep a body's clearance around the end posts as well as along the rails.
+      if(Math.hypot(dx-gangway.w/2,Math.max(0,gangway.top-z,z-end))<margin)return false;
     }
     if(z>canal.head-margin&&x>canal.west-canal.rim/2-margin&&x<canal.east+canal.rim/2+margin&&!onBridge(z,margin))return false;
     if(quayTrees.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<.23+margin)||
@@ -70,7 +76,7 @@ const MeridianDistrict = (() => {
     if(z>=rows[3]){
       if(freight.some(p=>inBox(x,z,p.x,p.z,p.jar?.9:1.07,p.jar?.9:.97,margin))||
         bollards.some(p=>Math.hypot(x-p.x,z-p.z)<.32+margin)||Math.hypot(x+34,z-30)<2.9+margin)return false;
-      if(event==="shipment"&&inBox(x,z,17.8,25.9,4.4,.86,margin))return false;
+      if(event==="shipment"&&(inBox(x,z,17.8,25.9,4.4,.86,margin)||onDeck(x,z,cargoLanding,margin)))return false;
       if(event==="bout"&&inBox(x,z,-21,25.55,3.8,1.9,margin))return false;
     }
     return true;
@@ -79,7 +85,8 @@ const MeridianDistrict = (() => {
     if(x>=canal.west-.6&&x<=canal.east+.6&&onBridge(z))return canal.deckY;
     if(z>25){
       if(inBox(x,z,-1,26.8,71.8,1.3))return .23;
-      if(onDeck(x,z,gangway)||onDeck(x,z,pier))return .13;
+      if(onDeck(x,z,gangway))return gangwayY(z);
+      if(onDeck(x,z,pier))return pier.y;
     }
     const a=Math.abs(x);
     if(a>11.8||z< -18.5||z> -7.5)return .05;
@@ -270,6 +277,6 @@ const MeridianDistrict = (() => {
     const hydroKW=9.81*flow*1.4*.60;
     return {windKW,hydroKW,windRate:windKW?wind*.45:0,wheelRate:flow*1.7};
   }
-  return {north,quay,canal,pier,gangway,quayTrees,quayPalms,freight,bollards,arcade,nodes,neighbors,columns,rows,lanes,distance,path,street,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
+  return {north,quay,canal,pier,gangway,cargoLanding,quayTrees,quayPalms,freight,bollards,arcade,nodes,neighbors,columns,rows,lanes,distance,path,street,walkable,terrain,stationary,vendors,rng,clear,spawn,steer,settle,walker,landAt,jump,walk,generation};
 })();
 if(typeof module!=="undefined")module.exports=MeridianDistrict;

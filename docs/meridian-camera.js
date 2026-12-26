@@ -42,10 +42,21 @@ const MeridianCamera = (() => {
         float plaster=sin(dot(world,vec3(3.9,8.2,5.1))+.7*sin(world.x*8.1+world.z*6.3));
         c*=1.+.014*detail*plaster;
       }
-      if(abs(world.y+1.85)<.02) {
-        float ripple=sin(world.z*2.7+sin(world.x*.9+clock*.61)+clock*.9);
-        c=mix(vec3(.18,.52,.57),vec3(.39,.73,.71),.52+.22*sin(world.x*.12+world.z*.15));
-        c+=vec3(.13,.14,.12)*smoothstep(.88,1.,ripple)*(.55+.45*sin(world.x*3.1))*(1.-smoothstep(30.,95.,depth));
+      bool sea=abs(world.y+1.85)<.009;
+      bool canal=abs(world.y+.51)<.007&&world.x>=${district.canal.west}&&world.x<=${district.canal.east}
+        &&world.z>=${district.canal.head.toFixed(1)}&&world.z<=${district.quay.south.toFixed(1)};
+      if((sea||canal)&&tint.b>tint.r&&tint.g>tint.r) {
+        vec2 p=world.xz;
+        vec2 shore=max(vec2(${district.quay.west},${district.quay.back})-p,p-vec2(${district.quay.east},${district.quay.south.toFixed(1)}));
+        float shallows=canal?1.:1.-smoothstep(.4,14.,length(max(shore,0.)));
+        float broad=.5+.5*sin(dot(p,vec2(.16,.28))+.6*sin(p.x*.21)-clock*.32);
+        c=mix(vec3(.19,.37,.49),vec3(.29,.55,.59),shallows*.8+broad*.18);
+        float t=clock*(canal?.42:1.);
+        float chop=sin(dot(p,vec2(.83,5.2))+sin(p.x*.98-t*.55)+t*1.22);
+        float cross=sin(dot(p,vec2(-1.54,8.7))+sin(p.y*1.1)+t*.72);
+        float crest=smoothstep(.48,.98,.64*chop+.36*cross);
+        float glint=smoothstep(.31,.78,.52+.34*sin(p.x*.83-p.y*.74)+.15*broad);
+        c+=vec3(.10,.13,.13)*(crest*glint-.15*chop)*detail;
       }
       gl_FragColor=vec4(mix(c,vec3(.82,.85,.77),smoothstep(50.,180.,depth)*(modelSky?.09:.85)),1.);
     }`;
@@ -106,9 +117,17 @@ const MeridianCamera = (() => {
   }
   // Canvas-only laptops keep a navigable 3D scene, not a blank WebGL rectangle.
   function software(ctx,mesh) {
-    let fogLimit=.8;
-    function faces(v,cam,w,h,list,limit=v.length,first=0) {
+    let fogLimit=.8,seaFill;
+    const near=[.26,.49,.57],far=[.54,.64,.65];
+    const rgb=c=>`rgb(${c.map(p=>Math.round(255*Math.min(1,p))).join(",")})`;
+    function faces({v,panels,shell,wake,waterMarks},cam,w,h,list,limit=v.length,first=0) {
+      let panelEnd=first,panelDepth=0;
       for(let i=first;i<limit;i+=18) {
+        const panel=panels?.get(i);
+        if(panel){
+          panelEnd=panel.end;
+          panelDepth=dot(panel.center,cam.f)-dot(cam.eye,cam.f);
+        }
         const tri=[],pts=[];
         for(let j=0;j<18;j+=6){
           const d=[v[i+j]-cam.eye[0],v[i+j+1]-cam.eye[1],v[i+j+2]-cam.eye[2]];
@@ -123,21 +142,54 @@ const MeridianCamera = (() => {
           }
         }
         if(pts.length<3||pts.every(p=>p.x<0)||pts.every(p=>p.x>w)||pts.every(p=>p.y<0)||pts.every(p=>p.y>h))continue;
-        const z=pts.reduce((s,p)=>s+p.z,0)/pts.length, fog=Math.min(fogLimit,Math.max(0,(z-50)/160));
-        const rgb=[.83,.86,.78].map((c,k)=>Math.round(255*Math.min(1,v[i+3+k]*(1-fog)+c*fog)));
-        const ymax=Math.max(v[i+1],v[i+7],v[i+13]);
-        list.push({pts,z:z+(ymax<-.5?3000:ymax<0?2000:ymax<.11?1000:0),c:`rgb(${rgb.join(",")})`});
+        // On a hollow shell only the outward-facing skin should enter the painter's depth sort.
+        if(shell&&i>=shell.first&&i<shell.end){
+          const [a,b,c]=pts;
+          if((b.x-a.x)*(c.y-a.y)>=(b.y-a.y)*(c.x-a.x))continue;
+        }
+        const z=i<panelEnd?panelDepth:pts.reduce((s,p)=>s+p.z,0)/pts.length, fog=Math.min(fogLimit,Math.max(0,(z-50)/160));
+        const ymax=Math.max(v[i+1],v[i+7],v[i+13]),ymin=Math.min(v[i+1],v[i+7],v[i+13]);
+        const flat=ymax-ymin<1e-6,sea=flat&&Math.abs(ymax+1.85)<1e-6;
+        const waterBase=sea||(flat&&Math.abs(ymax+.51)<1e-6);
+        // From the basin the entire quay slab lies behind the gangway, even its lower treads.
+        const behindDock=v===mesh.v&&i>=mesh.tableEnd&&i<mesh.quayEnd&&cam.eye[2]>district.quay.south;
+        const mark=waterMarks||(wake&&i>=wake.first&&i<wake.end);
+        const layer=waterBase?4000:mark?3500:behindDock?3250:ymax<-.5?3000:ymax<0?2000:ymax<.11?1000:0;
+        let c;
+        if(sea)c=seaFill;
+        else if(waterMarks&&ymax<-1){
+          const faded=Math.min(1,Math.max(0,(1-pts.reduce((s,p)=>s+p.y,0)/pts.length/h)/.94));
+          const contrast=.68*(1-faded);
+          c=rgb(near.map((n,k)=>n+(far[k]-n)*faded+(v[i+3+k]-n)*contrast));
+        }else c=rgb([.83,.86,.78].map((n,k)=>v[i+3+k]*(1-fog)+n*fog));
+        list.push({pts,z:z+layer,c});
       }
     }
-    const paving=mesh.canvasPaving();
+    const paving={v:mesh.canvasPaving()},water=[false,true].map(diorama=>({v:mesh.canvasWater(diorama),waterMarks:true}));
+    function trace(pts){
+      ctx.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
+      ctx.closePath();
+    }
     let last="",back=[];
     return (cam,dyn,t,w,h,diorama=false)=>{
       fogLimit=diorama?.09:.8;
       const k=[...cam.eye,...cam.f,w,h,diorama].join(",");
-      if(k!==last){back=[];faces(mesh.v,cam,w,h,back,diorama?mesh.tableEnd:mesh.environmentEnd,diorama?mesh.environmentEnd:0);faces(mesh.v,cam,w,h,back,mesh.rigidLength,mesh.tableEnd);faces(paving,cam,w,h,back);last=k;}
-      const list=back.slice();faces(dyn.v,cam,w,h,list);list.sort((a,b)=>b.z-a.z);
+      if(k!==last){
+        back=[];
+        seaFill=ctx.createLinearGradient(0,h,0,h*.06);
+        seaFill.addColorStop(0,rgb(near));seaFill.addColorStop(1,rgb(far));
+        faces(mesh,cam,w,h,back,diorama?mesh.tableEnd:mesh.environmentEnd,diorama?mesh.environmentEnd:0);
+        faces(mesh,cam,w,h,back,mesh.rigidLength,mesh.tableEnd);faces(paving,cam,w,h,back);
+        faces(water[+diorama],cam,w,h,back);
+        last=k;
+      }
+      const list=back.slice();faces(dyn,cam,w,h,list);list.sort((a,b)=>b.z-a.z);
       ctx.clearRect(0,0,w,h);
-      for(const {pts,c} of list){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();ctx.fill();}
+      ctx.fillStyle=seaFill;ctx.beginPath();
+      for(const {pts,c} of back)if(c===seaFill)trace(pts);
+      ctx.fill();
+      for(const {pts,c} of list)if(c!==seaFill){ctx.fillStyle=c;ctx.beginPath();trace(pts);ctx.fill();}
     };
   }
   function create(canvas,mesh) {

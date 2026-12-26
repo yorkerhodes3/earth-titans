@@ -4,7 +4,7 @@ function openMeridian(config) {
   const streets=MeridianStreets, art=MeridianArt, cameras=MeridianCamera;
   const states={outbound:"Walking to counter",queue:"In the queue",returning:"Carrying a share",home:"Back at work",diverting:"Walking to noticeboard",unmet:"Claim unfilled",stopped:"Settlement halted"};
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
-  let renderer, w, source="", profile=0, speaker=0, angle=config.camera==="forum"?.10:.27, pitch=.48, range=65, target=[0,1.1,0];
+  let renderer, w, source="", profile=0, speaker=0, angle=.27, pitch=.48, range=65, target=[0,1.1,0];
   const D=MeridianDistrict,T=MeridianTown;
   const N=MeridianExplore;
   const entrances={walk:[0,7,0],square:[2.9,-12.25,Math.PI/2],arcade:[(D.north.houses[1]+D.north.houses[2])/2,-31.6,Math.PI],
@@ -55,6 +55,8 @@ function openMeridian(config) {
     if(mode==="crowd")$("city-location").textContent=T.events[w.event]?.label||"Square · no active gathering";
     if(mode==="dollhouse")$("city-location").textContent=range>=45?"Sky · Meridian dollhouse":"District explorer · spread to enter the street";
   }
+  // Leave the same horizontal room for the ship and zoom controls on narrow screens.
+  const harborRange=distance=>distance*Math.max(1,1.6*canvas.clientHeight/Math.max(1,canvas.clientWidth));
   function pose(){
     if(mode==="walk"){
       const {x,z,angle:yaw}=walker;
@@ -63,6 +65,11 @@ function openMeridian(config) {
     const a=cast[profile];
     if(mode==="crowd"){
       const e=T.events[w.event]||T.events.debate, inland=w.event==="debate"||w.event==="argument"||w.event==="none";
+      if(w.event==="shipment"){
+        const x=(e.x+D.cargoLanding.x)/2,z=D.cargoLanding.z,yaw=angle-.4;
+        const compact=canvas.clientHeight<350,d=harborRange(compact?32:23);
+        return cameras.basis([x+Math.sin(yaw)*d,8,z+Math.cos(yaw)*d],[x,compact?7.5:3.2,z]);
+      }
       const z=inland?e.z+1:e.z-3.1, yaw=angle+(inland?Math.PI:0);
       return cameras.basis([e.x+Math.sin(yaw)*6.8,2.85,z+Math.cos(yaw)*6.8],[e.x,1.17,z]);
     }
@@ -85,7 +92,8 @@ function openMeridian(config) {
       return cameras.basis([x,4.65,art.forum.z+front*reach],[0,2.4,art.forum.z]);
     }
     if(mode==="promenade")return cameras.basis([Math.sin(angle-.27)*16.4,2.65,-6+Math.cos(angle-.27)*16.4],[0,1.55,-6]);
-    const eye=[target[0]+Math.sin(angle)*Math.cos(pitch)*range,target[1]+Math.sin(pitch)*range,target[2]+Math.cos(angle)*Math.cos(pitch)*range];
+    const distance=mode==="overlook"?harborRange(range):range;
+    const eye=[target[0]+Math.sin(angle)*Math.cos(pitch)*distance,target[1]+Math.sin(pitch)*distance,target[2]+Math.cos(angle)*Math.cos(pitch)*distance];
     if(mode==="dollhouse"&&arrival&&range<12){
       // The final metres blend to pedestrian eye height and a forward gaze, not into a roof.
       const k=N.clamp((12-range)/9,0,1),blend=k*k*(3-2*k),landing=[arrival.x,arrival.y+1.63,arrival.z];
@@ -175,14 +183,17 @@ function openMeridian(config) {
     streetTilt=-.06;
     w.bodies.push(walker);
   }
+  function presetOrbit(m){
+    if(m==="forum")angle=.10;
+    if(m==="promenade")angle=.27;
+    if(m==="overlook"){angle=.20;pitch=.57;range=76;target=[0,1.1,10];}
+    if(m==="dollhouse")homeSky();
+  }
   function selectMode(m){
     if(walker){w.bodies=w.bodies.filter(b=>b!==walker);walker=null;}
     mode=isFoot(m)?"walk":m;release();$("city-camera").value=m;$("walk-keys").hidden=mode!=="walk";
-    if(m==="forum")angle=.10;
-    if(m==="promenade")angle=.27;
     if(mode==="walk")putWalker(m);
-    if(m==="overlook"){angle=.27;pitch=.48;range=65;target=[0,1.1,0];}
-    if(m==="dollhouse")homeSky();
+    presetOrbit(m);
     updateReadout();wake();
   }
   function homeSky(){
@@ -350,7 +361,7 @@ function openMeridian(config) {
     if(m==="walk"&&mode==="dollhouse")land(center(),arrival?[arrival.x,1,arrival.z]:target);else selectMode(m);canvas.focus({preventScroll:true});
   };
   $("zoom-in").onclick=()=>zoom(1.7);$("zoom-out").onclick=()=>zoom(1/1.7);
-  if(mode==="dollhouse")homeSky();
+  presetOrbit(mode);
   const streetHint=config.streetDrag==="hold"?"Swipe to look. Hold for the ring to walk; slide left or right to steer. Center to go straight; lift to stop.":
     config.streetDrag==="look"?"Drag to look; slide two fingers to walk.":"Drag up to walk and sideways to steer; two fingers look.";
   $("gesture-guide").textContent=`Sky: ${config.touchDrag==="orbit"?"drag to orbit, two fingers to pan":"drag to pan, two fingers to orbit"}. Pinch for scale; twist to turn.${config.doubleTap==="off"?"":config.doubleTap==="land"?" Double-tap to land.":" Double-tap to zoom."} Street: ${streetHint}`;
