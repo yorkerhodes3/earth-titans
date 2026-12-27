@@ -1,15 +1,15 @@
 {
   "repository": "yorkerhodes3/earth-titans",
-  "release": "5d99150b3962ee861165b3fb52d6ebf408dc0b19",
+  "release": "8fa69c5ddcd57c2b7c22c72e70a8d898ae0ab864",
   "usage_calc_revision": "0bba3cb28e3e581cc8467443a47ac40515c111c0",
   "provider": "copilot",
   "record_unit": "model_request",
   "resource_coverage": {
-    "eligible_records": 228,
+    "eligible_records": 939,
     "excluded_records": 0
   },
   "resources": {
-    "requests": 228,
+    "requests": 939,
     "measured": false,
     "source": {
       "title": "How much water and electricity does AI use?",
@@ -26,9 +26,9 @@
         "electricity_wh_per_query": 2.9,
         "data_center_water_ml_per_query": 0.97,
         "electricity_water_ml_per_query_us": 11.0,
-        "electricity_kwh": 0.6612,
-        "data_center_water_l": 0.22116,
-        "electricity_water_l_us": 2.508
+        "electricity_kwh": 2.7231,
+        "data_center_water_l": 0.91083,
+        "electricity_water_l_us": 10.329
       },
       {
         "statistic": "median",
@@ -36,9 +36,9 @@
         "electricity_wh_per_query": 0.33,
         "data_center_water_ml_per_query": 0.002,
         "electricity_water_ml_per_query_us": 0.91,
-        "electricity_kwh": 0.07524,
-        "data_center_water_l": 0.000456,
-        "electricity_water_l_us": 0.20748
+        "electricity_kwh": 0.30987,
+        "data_center_water_l": 0.001878,
+        "electricity_water_l_us": 0.85449
       },
       {
         "statistic": "p90",
@@ -46,20 +46,29 @@
         "electricity_wh_per_query": 2.7,
         "data_center_water_ml_per_query": 1.0,
         "electricity_water_ml_per_query_us": 11.0,
-        "electricity_kwh": 0.6156,
-        "data_center_water_l": 0.228,
-        "electricity_water_l_us": 2.508
+        "electricity_kwh": 2.5353,
+        "data_center_water_l": 0.939,
+        "electricity_water_l_us": 10.329
       }
     ],
     "providers": [
       {
-        "provider": "OpenAI",
-        "requests": 228,
+        "provider": "Anthropic",
+        "requests": 63,
         "intensity_multiplier": 1.0,
         "measured": false,
-        "electricity_kwh": 0.6612,
-        "data_center_water_l": 0.22116,
-        "electricity_water_l_us": 2.508
+        "electricity_kwh": 0.1827,
+        "data_center_water_l": 0.06111,
+        "electricity_water_l_us": 0.693
+      },
+      {
+        "provider": "OpenAI",
+        "requests": 876,
+        "intensity_multiplier": 1.0,
+        "measured": false,
+        "electricity_kwh": 2.5404,
+        "data_center_water_l": 0.84972,
+        "electricity_water_l_us": 9.636
       }
     ],
     "assumptions": [
